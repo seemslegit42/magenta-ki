@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import type { Server } from 'node:http';
+import type { Server } from 'bun';
 import type { FeedbackAnalyticsReport, FeedbackEntry } from '../../src/app/models/feedback.models';
 import { ApiClientService } from '../../src/app/services/api-client.service';
 import { AuditService } from '../../src/app/services/audit.service';
 import { FeedbackService } from '../../src/app/services/feedback.service';
 import { NotificationService } from '../../src/app/services/notification.service';
-import { app } from '../../src/server';
+import { app } from '../../src/server.hono';
 
 describe('E2E: User Feedback Submission, Backend Categorization & Product Triage Workflow', () => {
   let server: Server;
@@ -13,14 +13,11 @@ describe('E2E: User Feedback Submission, Backend Categorization & Product Triage
   const originalFetch = globalThis.fetch;
 
   beforeAll(async () => {
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, () => {
-        const addr = server.address();
-        const port = typeof addr === 'object' && addr ? addr.port : 3097;
-        baseUrl = `http://127.0.0.1:${port}`;
-        resolve();
-      });
+    server = Bun.serve({
+      fetch: app.fetch,
+      port: 0,
     });
+    baseUrl = `http://127.0.0.1:${server.port}`;
 
     // Route relative /api/* requests from Angular ApiClientService directly to live test server
     globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
@@ -33,10 +30,7 @@ describe('E2E: User Feedback Submission, Backend Categorization & Product Triage
 
   afterAll(async () => {
     globalThis.fetch = originalFetch;
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections?.();
-      server.close((err) => (err ? reject(err) : resolve()));
-    });
+    server.stop();
   });
 
   it('completes end-to-end feedback intake, automated categorization, analytics ranking, and sprint triage', async () => {

@@ -1,33 +1,27 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import type { Server } from 'node:http';
+import type { Server } from 'bun';
 import type {
   ApiErrorEnvelope,
   ExternalServiceContract,
   FeedbackAnalyticsReport,
   FeedbackEntry,
 } from '../../src/app/models/feedback.models';
-import { app } from '../../src/server';
+import { app } from '../../src/server.hono';
 
 describe('Integration: Feedback Mechanism & API Integration Strategy Endpoints', () => {
   let server: Server;
   let baseUrl: string;
 
   beforeAll(async () => {
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, () => {
-        const addr = server.address();
-        const port = typeof addr === 'object' && addr ? addr.port : 3098;
-        baseUrl = `http://127.0.0.1:${port}`;
-        resolve();
-      });
+    server = Bun.serve({
+      fetch: app.fetch,
+      port: 0,
     });
+    baseUrl = `http://127.0.0.1:${server.port}`;
   });
 
   afterAll(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections?.();
-      server.close((err) => (err ? reject(err) : resolve()));
-    });
+    server.stop();
   });
 
   it('POST /api/feedback validates bad payloads and categorizes valid submissions', async () => {
@@ -73,8 +67,8 @@ describe('Integration: Feedback Mechanism & API Integration Strategy Endpoints',
   });
 
   it('POST /api/feedback/:id/analyze-ai returns explicit 503 error when GEMINI_API_KEY is absent', async () => {
-    const previousKey = process.env['GEMINI_API_KEY'];
-    delete process.env['GEMINI_API_KEY'];
+    const previousKey = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
 
     try {
       const res = await fetch(`${baseUrl}/api/feedback/fb_seed_01/analyze-ai`, {
@@ -85,7 +79,7 @@ describe('Integration: Feedback Mechanism & API Integration Strategy Endpoints',
       expect(errBody.code).toBe('GEMINI_KEY_MISSING');
     } finally {
       if (previousKey !== undefined) {
-        process.env['GEMINI_API_KEY'] = previousKey;
+        process.env.GEMINI_API_KEY = previousKey;
       }
     }
   });

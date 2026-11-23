@@ -1,0 +1,10 @@
+{
+  "agents": [
+    "cursor",
+    "codex",
+    "opencode",
+    "antigravity",
+    "gemini-cli",
+    "goose"
+  ]
+}

@@ -26,6 +26,7 @@ import (
 	"go-appwrite/main/internal/patterns/facade"
 	"go-appwrite/main/internal/patterns/observer"
 	"go-appwrite/main/internal/patterns/strategy"
+	"go-appwrite/main/internal/middleware"
 )
 
 // Todo model representing Appwrite row structure
@@ -550,12 +551,13 @@ func SetupRouter() *gin.Engine {
 	r.Use(gin.Logger())
 	r.Use(CORSMiddleware())
 
-	// Health and Status
+	// Health and Status (public)
 	r.GET("/health", HealthCheckHandler)
 	r.GET("/api/health", HealthCheckHandler)
 
-	// API Group
+	// API Group with zero-trust auth
 	api := r.Group("/api")
+	api.Use(middleware.GinRequireAuth())
 	{
 		todos := api.Group("/todos")
 		{

@@ -1,27 +1,21 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import type { Server } from 'node:http';
-import { app } from '../../src/server';
+import type { Server } from 'bun';
+import { app } from '../../src/server.hono';
 
 describe('Integration: Express/Bun HTTP API Contract', () => {
   let server: Server;
   let baseUrl: string;
 
   beforeAll(async () => {
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, () => {
-        const addr = server.address();
-        const port = typeof addr === 'object' && addr ? addr.port : 3099;
-        baseUrl = `http://127.0.0.1:${port}`;
-        resolve();
-      });
+    server = Bun.serve({
+      fetch: app.fetch,
+      port: 0,
     });
+    baseUrl = `http://127.0.0.1:${server.port}`;
   });
 
   afterAll(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections?.();
-      server.close((err) => (err ? reject(err) : resolve()));
-    });
+    server.stop();
   });
 
   it('GET /api/health returns service status and active version', async () => {

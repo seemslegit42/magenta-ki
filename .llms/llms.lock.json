@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-22T23:48:16.712Z",
+  "entries": {
+    "hono": {
+      "slug": "hono",
+      "format": "llms.txt",
+      "sourceUrl": "https://hono.dev/llms.txt",
+      "etag": "W/\"f621edf1956c7e3c8ac1766fbe9e1d7e\"",
+      "lastModified": null,
+      "fetchedAt": "2026-11-22T23:48:16.712Z",
+      "checksum": "05b10a86d9b1f5e9fe0cc06501e6aa2d8dd1fced586557eb7fdc40c8131bd176",
+      "size": 5927,
+      "name": "Hono"
+    }
+  }
+}
