@@ -8,38 +8,50 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/appwrite/sdk-for-go/appwrite"
-	"github.com/appwrite/sdk-for-go/file"
-	"github.com/appwrite/sdk-for-go/id"
+	aw "github.com/appwrite/sdk-for-go/v7/appwrite"
+	"github.com/appwrite/sdk-for-go/v7/file"
+	"github.com/appwrite/sdk-for-go/v7/id"
+	awstorage "github.com/appwrite/sdk-for-go/v7/storage"
 )
 
 var (
-	client   *appwrite.Client
-	storage  *appwrite.Storage
+	svc      *awstorage.Storage
 	once     sync.Once
 	BucketID string
 )
 
-func getStorage() *appwrite.Storage {
+func getStorage() *awstorage.Storage {
 	once.Do(func() {
-		client = appwrite.NewClient()
-		client.SetEndpoint(os.Getenv("APPWRITE_ENDPOINT"))
-		client.SetProject(os.Getenv("APPWRITE_PROJECT_ID"))
-		client.SetKey(os.Getenv("APPWRITE_API_KEY"))
-
-		storage = appwrite.NewStorage(client)
+		endpoint := os.Getenv("APPWRITE_ENDPOINT")
+		if endpoint == "" {
+			endpoint = "https://cloud.appwrite.io/v1"
+		}
+		cli := aw.NewClient(
+			aw.WithEndpoint(endpoint),
+			aw.WithProject(os.Getenv("APPWRITE_PROJECT_ID")),
+			aw.WithKey(os.Getenv("APPWRITE_API_KEY")),
+		)
+		svc = aw.NewStorage(cli)
 		BucketID = os.Getenv("APPWRITE_BUCKET_ID")
 		if BucketID == "" {
 			BucketID = "default"
 		}
 	})
-	return storage
+	return svc
+}
+
+func inputFileFromBytes(fileName string, fileBytes []byte) file.InputFile {
+	return file.InputFile{
+		Name: fileName,
+		Data: fileBytes,
+	}
 }
 
 // Upload accepts a base64 encoded payload, strips headers, decodes to raw bytes,
 // wraps in InputFile, and uploads to Appwrite Storage.
 // MANDATORY: Returns the created File ID only. Base64 strings must NEVER be stored in databases.
 func Upload(base64Data, fileName, mimeType string) (string, error) {
+	_ = mimeType
 	if strings.TrimSpace(base64Data) == "" {
 		return "", errors.New("storage: base64Data cannot be empty")
 	}
@@ -58,10 +70,10 @@ func Upload(base64Data, fileName, mimeType string) (string, error) {
 		fileName = fmt.Sprintf("file_%s", id.Unique())
 	}
 
-	inputFile := file.NewInputFile(fileBytes, fileName)
-	svc := getStorage()
+	inputFile := inputFileFromBytes(fileName, fileBytes)
+	store := getStorage()
 
-	result, err := svc.CreateFile(BucketID, id.Unique(), inputFile)
+	result, err := store.CreateFile(BucketID, id.Unique(), inputFile)
 	if err != nil {
 		return "", fmt.Errorf("storage: failed to upload file to bucket %s: %w", BucketID, err)
 	}
@@ -71,6 +83,7 @@ func Upload(base64Data, fileName, mimeType string) (string, error) {
 
 // UploadWithPermissions uploads a file with explicit row/team-level permissions
 func UploadWithPermissions(base64Data, fileName, mimeType string, permissions []string) (string, error) {
+	_ = mimeType
 	if strings.TrimSpace(base64Data) == "" {
 		return "", errors.New("storage: base64Data cannot be empty")
 	}
@@ -88,14 +101,14 @@ func UploadWithPermissions(base64Data, fileName, mimeType string, permissions []
 		fileName = fmt.Sprintf("file_%s", id.Unique())
 	}
 
-	inputFile := file.NewInputFile(fileBytes, fileName)
-	svc := getStorage()
+	inputFile := inputFileFromBytes(fileName, fileBytes)
+	store := getStorage()
 
-	result, err := svc.CreateFile(
+	result, err := store.CreateFile(
 		BucketID,
 		id.Unique(),
 		inputFile,
-		svc.WithCreateFilePermissions(permissions),
+		store.WithCreateFilePermissions(permissions),
 	)
 	if err != nil {
 		return "", fmt.Errorf("storage: failed to upload file with permissions: %w", err)
@@ -115,33 +128,40 @@ func GetAsDataUrl(fileId, mimeType string) (string, error) {
 		mimeType = "application/octet-stream"
 	}
 
-	svc := getStorage()
-	fileBytes, err := svc.GetFileDownload(BucketID, fileId)
+	store := getStorage()
+	fileBytes, err := store.GetFileDownload(BucketID, fileId)
 	if err != nil {
 		return "", fmt.Errorf("storage: failed to download file %s: %w", fileId, err)
 	}
+	if fileBytes == nil {
+		return "", fmt.Errorf("storage: empty download for file %s", fileId)
+	}
 
-	base64Str := base64.StdEncoding.EncodeToString(fileBytes)
+	base64Str := base64.StdEncoding.EncodeToString(*fileBytes)
 	return fmt.Sprintf("data:%s;base64,%s", mimeType, base64Str), nil
 }
 
 // GetPreviewUrl returns the signed file preview URL.
 func GetPreviewUrl(fileId string, width, height int) string {
-	svc := getStorage()
-	opts := []appwrite.GetFilePreviewOption{}
+	store := getStorage()
+	opts := []awstorage.GetFilePreviewOption{}
 	if width > 0 {
-		opts = append(opts, svc.WithGetFilePreviewWidth(width))
+		opts = append(opts, store.WithGetFilePreviewWidth(width))
 	}
 	if height > 0 {
-		opts = append(opts, svc.WithGetFilePreviewHeight(height))
+		opts = append(opts, store.WithGetFilePreviewHeight(height))
 	}
-	return svc.GetFilePreview(BucketID, fileId, opts...)
+	url, err := store.GetFilePreviewURL(BucketID, fileId, opts...)
+	if err != nil || url == nil {
+		return ""
+	}
+	return *url
 }
 
 // Delete permanently removes a file from storage.
 func Delete(fileId string) error {
-	svc := getStorage()
-	_, err := svc.DeleteFile(BucketID, fileId)
+	store := getStorage()
+	_, err := store.DeleteFile(BucketID, fileId)
 	if err != nil {
 		return fmt.Errorf("storage: failed to delete file %s: %w", fileId, err)
 	}

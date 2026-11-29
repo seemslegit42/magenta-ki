@@ -24,15 +24,15 @@ func NewSecretsManager() (*SecretsManager, error) {
 func (sm *SecretsManager) Encrypt(plaintext []byte) ([]byte, error) {
 	block, err := aes.NewCipher(sm.key)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("secrets: create cipher: %w", err)
 	}
 	gcm, err := cipher.NewGCM(block)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("secrets: create gcm: %w", err)
 	}
 	nonce := make([]byte, gcm.NonceSize())
 	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("secrets: nonce: %w", err)
 	}
 	return gcm.Seal(nonce, nonce, plaintext, nil), nil
 }

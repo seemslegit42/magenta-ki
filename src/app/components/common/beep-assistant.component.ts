@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, signal } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import { TablerIconComponent } from './tabler-icon.component';
 
 @Component({
   selector: 'app-beep-assistant',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, TablerIconComponent],
   template: `
     <div class="fixed bottom-16 right-4 z-[9998] flex flex-col items-end pointer-events-auto">
       @if (isOpen()) {
@@ -13,7 +13,7 @@ import { MatIconModule } from '@angular/material/icon';
           <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
             <div class="flex items-center space-x-2">
               <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#E0218A] to-[#6A0DAD] flex items-center justify-center text-white shadow-md shadow-[#E0218A]/30">
-                <mat-icon class="text-sm">smart_toy</mat-icon>
+                <app-tabler-icon name="robot" size="16" />
               </div>
               <div>
                 <h4 class="font-['Comfortaa'] font-bold text-xs text-[#F5FFFA] flex items-center space-x-1">
@@ -27,7 +27,7 @@ import { MatIconModule } from '@angular/material/icon';
               type="button"
               class="w-6 h-6 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#8C94A8] hover:text-[#F5FFFA] transition-colors cursor-pointer"
               (click)="toggleOpen()">
-              <mat-icon class="text-sm">close</mat-icon>
+              <app-tabler-icon name="x" size="14" />
             </button>
           </div>
 
@@ -42,7 +42,7 @@ import { MatIconModule } from '@angular/material/icon';
               type="button"
               class="px-2.5 py-1 rounded-lg bg-[#3EB991]/20 hover:bg-[#3EB991]/30 text-[#3EB991] text-[10px] font-mono border border-[#3EB991]/30 transition-all flex items-center space-x-1 cursor-pointer"
               (click)="nextSass()">
-              <mat-icon class="text-xs">autorenew</mat-icon>
+              <app-tabler-icon name="refresh" size="12" />
               <span>Another Sass</span>
             </button>
 
@@ -57,8 +57,8 @@ import { MatIconModule } from '@angular/material/icon';
         class="relative group w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6A0DAD] to-[#E0218A] p-0.5 shadow-xl hover:scale-110 transition-transform cursor-pointer focus:outline-none"
         (click)="toggleOpen()"
         title="Chat with BEEP (Sassy Clippy 2.0)">
-        <div class="w-full h-full rounded-[14px] bg-[#14161C] flex items-center justify-center text-[#F5FFFA] group-hover:bg-transparent transition-colors">
-          <mat-icon class="text-xl text-[#dfb7ff] group-hover:text-white drop-shadow-[0_0_8px_rgba(224,33,138,0.6)]">smart_toy</mat-icon>
+        <div class="w-full h-full rounded-[14px] bg-[#14161C]/80 flex items-center justify-center text-[#dfb7ff] group-hover:bg-transparent group-hover:text-white transition-colors overflow-visible">
+          <app-tabler-icon name="robot" size="28" strokeWidth="1.75" class="text-inherit" />
         </div>
         <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#3EB991] border-2 border-[#0E1015] animate-pulse"></span>
       </button>

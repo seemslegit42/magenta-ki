@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, Input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 
 export interface StoreItem {
   id: string;
@@ -20,7 +20,7 @@ export interface StoreItem {
 @Component({
   selector: 'app-app-store',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, TablerIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col h-full space-y-5 font-['Lexend'] text-[#F5FFFA] p-1">
@@ -28,7 +28,7 @@ export interface StoreItem {
       <header class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-3">
         <div>
           <h2 class="font-['Comfortaa'] text-2xl font-bold text-[#F5FFFA] flex items-center space-x-2.5">
-            <mat-icon class="text-[#20B2AA] text-2xl">store</mat-icon>
+            <app-tabler-icon name="store" size="24" class="text-[#20B2AA]" />
             <span>Verdigris Enterprise Marketplace</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1 font-light">
@@ -40,7 +40,7 @@ export interface StoreItem {
       <!-- Search & Category Filters -->
       <section class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-[#12141A]/80 border border-white/10 rounded-xl p-3">
         <div class="relative flex-1">
-          <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A8] text-sm pointer-events-none">search</mat-icon>
+          <app-tabler-icon name="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A8] pointer-events-none" />
           <input
             type="search"
             [formControl]="searchControl"
@@ -62,7 +62,7 @@ export interface StoreItem {
               [class.text-[#8C94A8]]="selectedCategory() !== cat.id"
               [class.border-white/10]="selectedCategory() !== cat.id"
               (click)="selectedCategory.set(cat.id)">
-              <mat-icon class="text-xs">{{ cat.icon }}</mat-icon>
+              <app-tabler-icon [name]="cat.icon" size="12" />
               <span>{{ cat.label }}</span>
             </button>
           }
@@ -77,7 +77,7 @@ export interface StoreItem {
               <div>
                 <div class="flex items-start justify-between mb-3">
                   <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1A1D24] to-[#12141A] border border-white/10 flex items-center justify-center text-[#20B2AA] group-hover:scale-105 transition-transform shadow-inner">
-                    <mat-icon class="text-2xl">{{ item.icon }}</mat-icon>
+                    <app-tabler-icon [name]="item.icon" size="24" />
                   </div>
 
                   <div class="flex flex-col items-end space-y-1">
@@ -115,7 +115,7 @@ export interface StoreItem {
                   [class.border]="item.installed"
                   [class.border-emerald-500/40]="item.installed"
                   (click)="toggleInstall(item)">
-                  <mat-icon class="text-sm">{{ item.installed ? 'check' : 'download' }}</mat-icon>
+                  <app-tabler-icon [name]="item.installed ? 'check' : 'download'" size="16" />
                   <span>{{ item.installed ? 'Installed' : 'Acquire' }}</span>
                 </button>
               </div>

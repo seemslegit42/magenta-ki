@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, Input, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { ProcessDescriptor } from '../../../models/webos.models';
 import { NativeFederationService, RemoteDefinition } from '../../../services/native-federation.service';
 import { WindowManagerService } from '../../../services/window-manager.service';
@@ -21,7 +21,7 @@ export interface AppLauncherItem {
 @Component({
   selector: 'app-app-launcher',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, TablerIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col h-full space-y-5 font-['Lexend'] text-[#F5FFFA]">
@@ -29,7 +29,7 @@ export interface AppLauncherItem {
       <header class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-3">
         <div>
           <h2 class="font-['Comfortaa'] text-2xl font-bold text-[#F5FFFA] flex items-center space-x-2.5">
-            <mat-icon class="text-[#3EB991] text-2xl">apps</mat-icon>
+            <app-tabler-icon name="apps" size="24" class="text-[#3EB991]" />
             <span>Application Matrix</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1 font-light">
@@ -42,7 +42,7 @@ export interface AppLauncherItem {
       <section aria-label="App Filters" class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-[#12141A]/80 border border-white/10 rounded-xl p-3">
         <!-- Search Input -->
         <div class="relative flex-1">
-          <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A8] text-sm pointer-events-none">search</mat-icon>
+          <app-tabler-icon name="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A8] pointer-events-none" />
           <input
             type="search"
             [formControl]="searchControl"
@@ -56,7 +56,7 @@ export interface AppLauncherItem {
       <div class="flex-1 overflow-y-auto pr-1">
         @if (filteredApps().length === 0) {
           <div class="flex flex-col items-center justify-center h-48 rounded-xl border border-dashed border-white/10 p-6 text-center">
-            <mat-icon class="text-3xl text-[#8C94A8] mb-2">search_off</mat-icon>
+            <app-tabler-icon name="search_off" size="32" class="text-[#8C94A8] mb-2" />
             <p class="text-sm font-semibold text-[#F5FFFA]">No matching applications found</p>
             <p class="text-xs text-[#8C94A8] mt-1">Try refining your search keyword.</p>
           </div>
@@ -71,7 +71,7 @@ export interface AppLauncherItem {
                 <div>
                   <div class="flex items-start justify-between mb-3">
                     <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1A1D24] to-[#12141A] border border-white/10 flex items-center justify-center text-[#3EB991] group-hover:scale-105 group-hover:border-[#3EB991]/50 group-hover:shadow-[0_0_12px_rgba(62,185,145,0.3)] transition-all">
-                      <mat-icon class="text-xl">{{ app.icon }}</mat-icon>
+                      <app-tabler-icon [name]="app.icon" size="20" />
                     </div>
 
                     <!-- Category & Status Badge -->
@@ -130,7 +130,7 @@ export interface AppLauncherItem {
                     [class.border-[#20B2AA]/50]="procState"
                     [class.hover:bg-[#20B2AA]/30]="procState"
                     (click)="launch(app)">
-                    <mat-icon class="text-sm">{{ procState ? 'visibility' : 'launch' }}</mat-icon>
+                    <app-tabler-icon [name]="procState ? 'visibility' : 'launch'" size="16" />
                     <span>{{ procState ? (isProcessMinimized(procState.pid) ? 'Restore' : 'Bring to Front') : 'Launch' }}</span>
                   </button>
                 </div>
@@ -144,7 +144,7 @@ export interface AppLauncherItem {
       <footer class="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-[#8C94A8] gap-2">
         <div class="flex items-center space-x-3">
           <span class="flex items-center space-x-1">
-            <mat-icon class="text-sm text-[#3EB991]">check_circle</mat-icon>
+            <app-tabler-icon name="check_circle" size="16" class="text-[#3EB991]" />
             <span>Angular 22 Native Federation Host</span>
           </span>
           <span class="hidden sm:inline-block">•</span>

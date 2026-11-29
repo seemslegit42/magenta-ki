@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuditCategory, AuditSeverity, UserRole } from '../../../models/webos.models';
@@ -9,13 +10,13 @@ import { NotificationService } from '../../../services/notification.service';
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TablerIconComponent],
   template: `
     <div class="space-y-6">
       <div class="border-b border-white/10 pb-4 flex items-center justify-between">
         <div>
           <h2 class="font-display text-xl font-bold text-white flex items-center space-x-2">
-            <span class="material-icons text-[#20B2AA]">settings</span>
+            <app-tabler-icon name="settings" size="16" class="text-[#20B2AA]" />
             <span>Verdigris System Settings & Preferences</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1">Configure notification alerts, role governance, syncopated UI rhythm cadence, and security isolation.</p>
@@ -30,7 +31,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922] border border-white/10 rounded-xl p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-white/5 pb-2">
             <div class="flex items-center space-x-2">
-              <span class="material-icons text-sm text-[#FF2A9D]">notifications</span>
+              <app-tabler-icon name="notifications" size="16" class="text-[#FF2A9D]" />
               <h3 class="font-display text-sm font-semibold text-white">Notification Alert Preferences</h3>
             </div>
             <button
@@ -71,7 +72,7 @@ import { NotificationService } from '../../../services/notification.service';
               <div class="space-y-2 text-xs">
                 <label class="flex items-center justify-between p-2 rounded bg-[#0E1015] border border-white/5 cursor-pointer">
                   <span class="text-white flex items-center space-x-2">
-                    <span class="material-icons text-xs text-[#20B2AA]">assignment</span>
+                    <app-tabler-icon name="assignment" size="12" class="text-[#20B2AA]" />
                     <span>Task Assignments & Mentions</span>
                   </span>
                   <input
@@ -83,7 +84,7 @@ import { NotificationService } from '../../../services/notification.service';
 
                 <label class="flex items-center justify-between p-2 rounded bg-[#0E1015] border border-white/5 cursor-pointer">
                   <span class="text-white flex items-center space-x-2">
-                    <span class="material-icons text-xs text-[#6A0DAD]">chat</span>
+                    <app-tabler-icon name="chat" size="12" class="text-[#6A0DAD]" />
                     <span>Direct Messages & Chat Alerts</span>
                   </span>
                   <input
@@ -95,7 +96,7 @@ import { NotificationService } from '../../../services/notification.service';
 
                 <label class="flex items-center justify-between p-2 rounded bg-[#0E1015] border border-white/5 cursor-pointer">
                   <span class="text-white flex items-center space-x-2">
-                    <span class="material-icons text-xs text-[#3EB991]">update</span>
+                    <app-tabler-icon name="update" size="12" class="text-[#3EB991]" />
                     <span>System & Edge Mesh Updates</span>
                   </span>
                   <input
@@ -107,7 +108,7 @@ import { NotificationService } from '../../../services/notification.service';
 
                 <label class="flex items-center justify-between p-2 rounded bg-[#0E1015] border border-white/5 cursor-pointer">
                   <span class="text-white flex items-center space-x-2">
-                    <span class="material-icons text-xs text-[#FF2A9D]">security</span>
+                    <app-tabler-icon name="security" size="12" class="text-[#FF2A9D]" />
                     <span>Security Sentinel & Audit Alerts</span>
                   </span>
                   <input
@@ -125,7 +126,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922] border border-white/10 rounded-xl p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-white/5 pb-2">
             <div class="flex items-center space-x-2">
-              <span class="material-icons text-sm text-[#20B2AA]">cloud_sync</span>
+              <app-tabler-icon name="cloud_sync" size="16" class="text-[#20B2AA]" />
               <h3 class="font-display text-sm font-semibold text-white">Edge Infrastructure & Session Status</h3>
             </div>
             <span class="text-[10px] text-[#3EB991] font-mono">Offsite Auth</span>

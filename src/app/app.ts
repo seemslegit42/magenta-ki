@@ -7,6 +7,7 @@ import { DockComponent } from './components/dock/dock.component';
 import { SearchComponent } from './components/search/search.component';
 import { StatusbarComponent } from './components/statusbar/statusbar.component';
 import { WindowComponent } from './components/window/window.component';
+import { WallpaperService } from './services/wallpaper.service';
 import { WindowManagerService } from './services/window-manager.service';
 
 @Component({
@@ -26,6 +27,7 @@ import { WindowManagerService } from './services/window-manager.service';
 })
 export class App {
   readonly windowManager = inject(WindowManagerService);
+  readonly wallpaper = inject(WallpaperService);
   private readonly document = inject(DOCUMENT);
 
   readonly isStandaloneUatRoute = computed(() => {

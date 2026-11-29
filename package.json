@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "cross-env PORT=3000 bun run src/server.hono.ts",
-    "dev": "cross-env PORT=3000 bun run src/server.hono.ts",
+    "start": "bun run scripts/dev.ts",
+    "dev": "bun run scripts/dev.ts",
     "build": "ng build",
     "test": "bun test",
     "test:unit": "bun test tests/unit",
@@ -15,7 +15,7 @@
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "prepare": "lefthook install || true",
-    "serve:ssr:app": "bun run --bun dist/app/server/server.mjs"
+    "serve:ssr:app": "bun run scripts/dev.ts --ssr"
   },
   "private": true,
   "dependencies": {
@@ -33,6 +33,7 @@
     "@angular/ssr": "^22.3.0",
     "@google/genai": "^2.32.0",
     "@tabler/icons": "^3.53.0",
+    "@tabler/icons-angular": "^3.53.0",
     "appwrite": "^29.5.0",
     "es-module-shims": "^2.8.4",
     "hono": "^4.13.23",

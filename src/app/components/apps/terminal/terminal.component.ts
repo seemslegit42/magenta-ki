@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { HttpClient } from '@angular/common/http';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,13 +14,13 @@ interface TerminalLog {
 @Component({
   selector: 'app-terminal',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, TablerIconComponent],
   template: `
     <div class="space-y-4 h-full flex flex-col">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div>
           <h2 class="font-display text-lg font-bold text-white flex items-center space-x-2">
-            <span class="material-icons text-[#FF2A9D]">terminal</span>
+            <app-tabler-icon name="terminal" size="16" class="text-[#FF2A9D]" />
             <span>WebOS Terminal & AI Copilot</span>
           </h2>
           <p class="text-xs text-[#8C94A8]">Direct shell execution and Gemini AI-powered autonomous agent diagnostics.</p>
@@ -42,7 +43,7 @@ interface TerminalLog {
         }
         @if (isLoading()) {
           <div class="text-[#FF2A9D] flex items-center space-x-2 animate-pulse">
-            <span class="material-icons text-xs animate-spin">refresh</span>
+            <app-tabler-icon name="refresh" size="12" class="animate-spin" />
             <span>Gemini AI Agent processing autonomous task...</span>
           </div>
         }
@@ -60,7 +61,7 @@ interface TerminalLog {
         <button
           class="px-4 py-2.5 rounded-xl bg-[#E0218A] hover:bg-[#FF2A9D] text-white text-xs font-semibold transition-colors shadow-lg flex items-center space-x-1"
           (click)="executeCommand()">
-          <span class="material-icons text-xs">send</span>
+          <app-tabler-icon name="send" size="12" />
           <span>Run</span>
         </button>
       </div>

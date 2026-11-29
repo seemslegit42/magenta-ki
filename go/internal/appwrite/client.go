@@ -4,45 +4,56 @@ import (
 	"os"
 	"sync"
 
-	"github.com/appwrite/sdk-for-go/appwrite"
+	aw "github.com/appwrite/sdk-for-go/v7/appwrite"
+	"github.com/appwrite/sdk-for-go/v7/client"
+	"github.com/appwrite/sdk-for-go/v7/messaging"
+	"github.com/appwrite/sdk-for-go/v7/storage"
+	"github.com/appwrite/sdk-for-go/v7/tablesdb"
+	"github.com/appwrite/sdk-for-go/v7/teams"
+	"github.com/appwrite/sdk-for-go/v7/users"
 )
 
 var (
-	client     *appwrite.Client
+	sdkClient  client.Client
 	once       sync.Once
 	DatabaseID string
 	BucketID   string
 )
 
-func GetClient() *appwrite.Client {
+func GetClient() client.Client {
 	once.Do(func() {
-		client = appwrite.NewClient()
-		client.SetEndpoint(os.Getenv("APPWRITE_ENDPOINT"))
-		client.SetProject(os.Getenv("APPWRITE_PROJECT_ID"))
-		client.SetKey(os.Getenv("APPWRITE_API_KEY"))
+		endpoint := os.Getenv("APPWRITE_ENDPOINT")
+		if endpoint == "" {
+			endpoint = "https://cloud.appwrite.io/v1"
+		}
+		sdkClient = aw.NewClient(
+			aw.WithEndpoint(endpoint),
+			aw.WithProject(os.Getenv("APPWRITE_PROJECT_ID")),
+			aw.WithKey(os.Getenv("APPWRITE_API_KEY")),
+		)
 
 		DatabaseID = os.Getenv("APPWRITE_DATABASE_ID")
 		BucketID = os.Getenv("APPWRITE_BUCKET_ID")
 	})
-	return client
+	return sdkClient
 }
 
-func GetTablesDB() *appwrite.TablesDB {
-	return appwrite.NewTablesDB(GetClient())
+func GetTablesDB() *tablesdb.TablesDB {
+	return aw.NewTablesDB(GetClient())
 }
 
-func GetStorage() *appwrite.Storage {
-	return appwrite.NewStorage(GetClient())
+func GetStorage() *storage.Storage {
+	return aw.NewStorage(GetClient())
 }
 
-func GetMessaging() *appwrite.Messaging {
-	return appwrite.NewMessaging(GetClient())
+func GetMessaging() *messaging.Messaging {
+	return aw.NewMessaging(GetClient())
 }
 
-func GetUsers() *appwrite.Users {
-	return appwrite.NewUsers(GetClient())
+func GetUsers() *users.Users {
+	return aw.NewUsers(GetClient())
 }
 
-func GetTeams() *appwrite.Teams {
-	return appwrite.NewTeams(GetClient())
+func GetTeams() *teams.Teams {
+	return aw.NewTeams(GetClient())
 }

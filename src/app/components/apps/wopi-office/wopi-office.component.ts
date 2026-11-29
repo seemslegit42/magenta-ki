@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuditCategory, AuditSeverity, WopiDocument } from '../../../models/webos.models';
@@ -10,13 +11,13 @@ import { WopiService } from '../../../services/wopi.service';
 @Component({
   selector: 'app-wopi-office',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, TablerIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div>
           <h2 class="font-display text-xl font-bold text-white flex items-center space-x-2">
-            <span class="material-icons text-[#E0218A]">description</span>
+            <app-tabler-icon name="description" size="16" class="text-[#E0218A]" />
             <span>WOPI Office Suite & Collaborative Authoring</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1">Web Application Open Platform Interface (WOPI) protocol with atomic locks, GetFile/PutFile, and real-time co-authoring.</p>
@@ -47,13 +48,11 @@ import { WopiService } from '../../../services/wopi.service';
                 [class.border-white/5]="selectedDoc()?.fileId !== doc.fileId"
                 (click)="selectDocument(doc)"
                 (keydown.enter)="selectDocument(doc)">
-                <span class="material-icons text-xl text-[#20B2AA]">
-                  @switch (doc.fileType) {
-                    @case ('spreadsheet') { table_chart }
-                    @case ('presentation') { slides }
-                    @default { description }
-                  }
-                </span>
+                @switch (doc.fileType) {
+          @case ('spreadsheet') { <app-tabler-icon name="table_chart" size="20" class="text-[#20B2AA]" /> }
+          @case ('presentation') { <app-tabler-icon name="slides" size="20" class="text-[#20B2AA]" /> }
+          @default { <app-tabler-icon name="description" size="20" class="text-[#20B2AA]" /> }
+        }
                 <div class="overflow-hidden">
                   <p class="font-display text-xs font-semibold text-white truncate">{{ doc.baseFileName }}</p>
                   <p class="text-[10px] text-[#8C94A8] font-mono">v{{ doc.version }} • {{ doc.size }} B</p>
@@ -82,7 +81,7 @@ import { WopiService } from '../../../services/wopi.service';
                   [disabled]="!canLock()"
                   [class.opacity-50]="!canLock()"
                   (click)="toggleLock(doc.fileId)">
-                  <span class="material-icons text-xs">{{ isLocked() ? 'lock' : 'lock_open' }}</span>
+                  <app-tabler-icon [name]="isLocked() ? 'lock' : 'lock_open'" size="12" />
                   <span>{{ isLocked() ? 'Release Lock' : 'Acquire X-WOPI-Lock' }}</span>
                 </button>
                 <button
@@ -90,7 +89,7 @@ import { WopiService } from '../../../services/wopi.service';
                   [disabled]="!canEdit()"
                   [class.opacity-50]="!canEdit()"
                   (click)="saveChanges(doc.fileId)">
-                  <span class="material-icons text-xs">save</span>
+                  <app-tabler-icon name="save" size="12" />
                   <span>PutFile Save</span>
                 </button>
               </div>

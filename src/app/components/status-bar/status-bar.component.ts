@@ -1,4 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
+import { TablerIconComponent } from '../common/tabler-icon.component';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { AuditCategory, AuditSeverity, UserRole } from '../../models/webos.models';
 import { AuditService } from '../../services/audit.service';
@@ -10,7 +11,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
 @Component({
   selector: 'app-status-bar',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [CommonModule, DatePipe, TablerIconComponent],
   template: `
     <header class="h-10 bg-[#0E1015]/95 backdrop-blur-md border-b border-white/10 px-4 flex items-center justify-between text-xs text-[#8C94A8] z-40 select-none relative">
       <!-- Left: Brand & Tenant Info -->
@@ -22,7 +23,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
         </div>
         
         <div class="hidden md:flex items-center space-x-2 border-l border-white/10 pl-4">
-          <span class="material-icons text-xs text-[#3EB991]">cloud_done</span>
+          <app-tabler-icon name="cloud_done" size="12" class="text-[#3EB991]" />
           <span>Tenant: <strong class="text-white">{{ tenant().tenantId }}</strong></span>
         </div>
       </div>
@@ -34,7 +35,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
           class="hidden sm:flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 text-white transition-colors"
           (click)="openSecurityAuditApp()"
           title="Open Security Governance & Audit Trail">
-          <span class="material-icons text-xs text-[#E0218A]">verified_user</span>
+          <app-tabler-icon name="verified_user" size="12" class="text-[#E0218A]" />
           <span class="font-display text-[11px]">Audit Ledger</span>
           @if (auditService.securityAlertCount() > 0) {
             <span class="w-1.5 h-1.5 rounded-full bg-[#FF2A9D] shadow-[0_0_6px_#FF2A9D]"></span>
@@ -43,7 +44,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
 
         <!-- Active Authenticated Session Badge (Offsite Identity - No Local User Management) -->
         <div class="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/5 text-white select-none">
-          <span class="material-icons text-xs text-[#20B2AA]">shield</span>
+          <app-tabler-icon name="shield" size="12" class="text-[#20B2AA]" />
           <span class="font-medium text-[11px]">{{ authRbac.currentUser().name.split(' ')[0] }}</span>
           <span class="text-[9px] px-1.5 py-0.2 rounded font-mono uppercase font-bold bg-[#E0218A]/20 text-[#FF2A9D]">
             Verified
@@ -56,7 +57,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
             class="relative w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center text-white transition-colors"
             (click)="toggleNotifications()"
             title="Notification Center">
-            <span class="material-icons text-sm text-[#F5FFFA]">notifications</span>
+            <app-tabler-icon name="notifications" size="16" class="text-[#F5FFFA]" />
             @if (notificationService.unreadCount() > 0) {
               <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E0218A] text-white text-[9px] font-bold flex items-center justify-center shadow-[0_0_8px_#E0218A]">
                 {{ notificationService.unreadCount() }}
@@ -69,7 +70,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
             <div class="absolute right-0 top-11 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-[#151922] border border-white/10 rounded-2xl p-4 shadow-2xl z-50 space-y-3">
               <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <div class="flex items-center space-x-2">
-                  <span class="material-icons text-sm text-[#FF2A9D]">notifications_active</span>
+                  <app-tabler-icon name="notifications_active" size="16" class="text-[#FF2A9D]" />
                   <span class="font-display font-semibold text-white text-xs">Notification Center</span>
                   <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-[#E0218A]/20 text-[#FF2A9D] font-mono">
                     {{ notificationService.unreadCount() }} unread
@@ -98,20 +99,13 @@ import { WindowManagerService } from '../../services/window-manager.service';
                     [class.bg-[#E0218A]/10]="!notif.read"
                     [class.border-white/5]="notif.read"
                     [class.border-[#E0218A]/30]="!notif.read">
-                    <span 
-                      class="material-icons text-base mt-0.5"
-                      [class.text-[#20B2AA]]="notif.category === 'task'"
-                      [class.text-[#3EB991]]="notif.category === 'update'"
-                      [class.text-[#FF2A9D]]="notif.category === 'security'"
-                      [class.text-[#6A0DAD]]="notif.category === 'message'">
-                      @switch (notif.category) {
-                        @case ('task') { assignment }
-                        @case ('update') { update }
-                        @case ('security') { security }
-                        @case ('message') { chat }
-                        @default { info }
-                      }
-                    </span>
+                    @switch (notif.category) {
+                      @case ('task') { <app-tabler-icon name="assignment" size="18" class="mt-0.5 text-[#20B2AA]" /> }
+                      @case ('update') { <app-tabler-icon name="update" size="18" class="mt-0.5 text-[#3EB991]" /> }
+                      @case ('security') { <app-tabler-icon name="security" size="18" class="mt-0.5 text-[#FF2A9D]" /> }
+                      @case ('message') { <app-tabler-icon name="chat" size="18" class="mt-0.5 text-[#6A0DAD]" /> }
+                      @default { <app-tabler-icon name="info" size="18" class="mt-0.5" /> }
+                    }
 
                     <div class="flex-1 overflow-hidden">
                       <div class="flex items-center justify-between">
@@ -131,7 +125,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
                         class="text-[#8C94A8] hover:text-white"
                         (click)="notificationService.markAsRead(notif.id)"
                         title="Mark as read">
-                        <span class="material-icons text-xs">done</span>
+                        <app-tabler-icon name="done" size="12" />
                       </button>
                     }
                   </div>
@@ -139,7 +133,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
 
                 @if (notificationService.allNotifications().length === 0) {
                   <div class="py-8 text-center text-[#8C94A8]">
-                    <span class="material-icons text-2xl mb-1 text-[#8C94A8]">notifications_paused</span>
+                    <app-tabler-icon name="notifications_paused" size="24" class="mb-1 text-[#8C94A8]" />
                     <p class="text-xs">All clear! No notifications in your queue.</p>
                   </div>
                 }
@@ -172,7 +166,7 @@ import { WindowManagerService } from '../../services/window-manager.service';
 
         <!-- Clock -->
         <div class="flex items-center space-x-2 bg-white/5 px-2.5 py-1 rounded-lg border border-white/5 text-white font-mono text-[11px]">
-          <span class="material-icons text-xs text-[#FF2A9D]">schedule</span>
+          <app-tabler-icon name="schedule" size="12" class="text-[#FF2A9D]" />
           <span>{{ currentTime() }}</span>
         </div>
       </div>

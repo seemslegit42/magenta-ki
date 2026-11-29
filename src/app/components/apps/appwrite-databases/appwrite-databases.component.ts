@@ -1,4 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, computed, Input, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppwriteColumn, AppwriteDatabase, AppwriteTable } from '../../../models/webos.models';
@@ -14,7 +15,7 @@ import { NotificationService } from '../../../services/notification.service';
 @Component({
   selector: 'app-appwrite-databases',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule],
+  imports: [CommonModule, DatePipe, FormsModule, TablerIconComponent],
   template: `
     <div class="space-y-6 select-none font-['Lexend'] text-white">
       <!-- Top Title & Global Metrics Bar -->
@@ -38,9 +39,7 @@ import { NotificationService } from '../../../services/notification.service';
             class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-all flex items-center space-x-1"
             (click)="toggleSound()"
             [title]="soundEnabled() ? 'Engineered Silence Sonic Feedback: Enabled' : 'Sonic Feedback: Muted'">
-            <span class="material-icons text-xs" [class.text-[#20B2AA]]="soundEnabled()" [class.text-[#8C94A8]]="!soundEnabled()">
-              {{ soundEnabled() ? 'volume_up' : 'volume_off' }}
-            </span>
+            <app-tabler-icon [name]="soundEnabled() ? 'volume_up' : 'volume_off'" size="12" />
             <span class="text-[11px] font-mono hidden sm:inline">{{ soundEnabled() ? 'Audio ON' : 'Audio OFF' }}</span>
           </button>
 
@@ -48,7 +47,7 @@ import { NotificationService } from '../../../services/notification.service';
             class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-all flex items-center space-x-1.5 active:scale-95"
             (click)="activeTab.set('sdk')"
             title="Inspect Server SDK code for Node.js, Python, Rust and more">
-            <span class="material-icons text-xs text-[#20B2AA]">code</span>
+            <app-tabler-icon name="code" size="12" class="text-[#20B2AA]" />
             <span class="font-display font-semibold">SDK Generator</span>
           </button>
           
@@ -56,7 +55,7 @@ import { NotificationService } from '../../../services/notification.service';
             class="px-3.5 py-1.5 rounded-xl bg-[#20B2AA] hover:bg-[#3EB991] text-[#0E1015] text-xs font-bold transition-all shadow-[0_0_20px_rgba(32,178,170,0.3)] flex items-center space-x-1.5 active:scale-95"
             (click)="openCreateDbModal()"
             title="Create a new Database">
-            <span class="material-icons text-xs">add_circle</span>
+            <app-tabler-icon name="add_circle" size="12" />
             <span class="font-display">Create Database</span>
           </button>
         </div>
@@ -68,7 +67,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922]/90 backdrop-blur-xl p-3.5 rounded-2xl border border-white/10 shadow-lg">
           <div class="flex items-center justify-between text-[#8C94A8] text-[11px]">
             <span>Databases</span>
-            <span class="material-icons text-xs text-[#20B2AA]">storage</span>
+            <app-tabler-icon name="storage" size="12" class="text-[#20B2AA]" />
           </div>
           <div class="font-display text-xl font-bold text-white mt-1">{{ dbService.databaseCount() }}</div>
           <div class="text-[9px] text-[#8C94A8] mt-0.5">Active instances</div>
@@ -78,7 +77,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922]/90 backdrop-blur-xl p-3.5 rounded-2xl border border-white/10 shadow-lg">
           <div class="flex items-center justify-between text-[#8C94A8] text-[11px]">
             <span>Dedicated</span>
-            <span class="material-icons text-xs text-[#E0218A]">bolt</span>
+            <app-tabler-icon name="bolt" size="12" class="text-[#E0218A]" />
           </div>
           <div class="font-display text-xl font-bold text-[#FF2A9D] mt-1">{{ dbService.dedicatedCount() }}</div>
           <div class="text-[9px] text-[#8C94A8] mt-0.5">Isolated NVMe</div>
@@ -88,7 +87,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922]/90 backdrop-blur-xl p-3.5 rounded-2xl border border-white/10 shadow-lg">
           <div class="flex items-center justify-between text-[#8C94A8] text-[11px]">
             <span>Shared</span>
-            <span class="material-icons text-xs text-[#3EB991]">hub</span>
+            <app-tabler-icon name="hub" size="12" class="text-[#3EB991]" />
           </div>
           <div class="font-display text-xl font-bold text-[#3EB991] mt-1">{{ dbService.sharedCount() }}</div>
           <div class="text-[9px] text-[#8C94A8] mt-0.5">Scale-to-zero mesh</div>
@@ -98,7 +97,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922]/90 backdrop-blur-xl p-3.5 rounded-2xl border border-white/10 shadow-lg">
           <div class="flex items-center justify-between text-[#8C94A8] text-[11px]">
             <span>Total Tables</span>
-            <span class="material-icons text-xs text-[#20B2AA]">table_chart</span>
+            <app-tabler-icon name="table_chart" size="12" class="text-[#20B2AA]" />
           </div>
           <div class="font-display text-xl font-bold text-white mt-1">{{ dbService.totalTables() }}</div>
           <div class="text-[9px] text-[#8C94A8] mt-0.5">Across all DBs</div>
@@ -108,7 +107,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="bg-[#151922]/90 backdrop-blur-xl p-3.5 rounded-2xl border border-white/10 shadow-lg">
           <div class="flex items-center justify-between text-[#8C94A8] text-[11px]">
             <span>Total Records</span>
-            <span class="material-icons text-xs text-[#8C94A8]">dataset</span>
+            <app-tabler-icon name="dataset" size="12" class="text-[#8C94A8]" />
           </div>
           <div class="font-display text-xl font-bold text-white mt-1 font-mono">
             {{ formatRecordCount(dbService.totalRecords()) }}
@@ -153,7 +152,7 @@ import { NotificationService } from '../../../services/notification.service';
       <div class="bg-[#151922]/70 backdrop-blur-xl px-4 py-3 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center space-x-3 w-full sm:w-auto">
           <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#20B2AA]">
-            <span class="material-icons text-base">waves</span>
+            <app-tabler-icon name="waves" size="18" />
           </div>
           <div>
             <div class="flex items-center space-x-2">
@@ -198,7 +197,7 @@ import { NotificationService } from '../../../services/notification.service';
             class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-[11px] font-display border border-white/5 transition-all flex items-center space-x-1 active:scale-95"
             (click)="triggerDataFlowTransfer()"
             title="Stream synthetic data packet to test fluid viscosity">
-            <span class="material-icons text-xs text-[#20B2AA]">sync</span>
+            <app-tabler-icon name="sync" size="12" class="text-[#20B2AA]" />
             <span>Stream Data</span>
           </button>
         </div>
@@ -211,7 +210,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#20B2AA]]="activeTab() === 'overview'"
           [class.text-[#8C94A8]]="activeTab() !== 'overview'"
           (click)="activeTab.set('overview')">
-          <span class="material-icons text-sm">dashboard</span>
+          <app-tabler-icon name="dashboard" size="16" />
           <span>Databases ({{ dbService.databaseCount() }})</span>
           @if (activeTab() === 'overview') {
             <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#20B2AA]"></span>
@@ -223,7 +222,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#20B2AA]]="activeTab() === 'tables'"
           [class.text-[#8C94A8]]="activeTab() !== 'tables'"
           (click)="activeTab.set('tables')">
-          <span class="material-icons text-sm">view_column</span>
+          <app-tabler-icon name="view_column" size="16" />
           <span>Tables & Schema</span>
           @if (activeTab() === 'tables') {
             <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#20B2AA]"></span>
@@ -235,7 +234,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#20B2AA]]="activeTab() === 'sdk'"
           [class.text-[#8C94A8]]="activeTab() !== 'sdk'"
           (click)="activeTab.set('sdk')">
-          <span class="material-icons text-sm">terminal</span>
+          <app-tabler-icon name="terminal" size="16" />
           <span>Server SDK Generator</span>
           @if (activeTab() === 'sdk') {
             <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#20B2AA]"></span>
@@ -247,7 +246,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#20B2AA]]="activeTab() === 'advisor'"
           [class.text-[#8C94A8]]="activeTab() !== 'advisor'"
           (click)="activeTab.set('advisor')">
-          <span class="material-icons text-sm text-[#FF2A9D]">psychology</span>
+          <app-tabler-icon name="psychology" size="16" class="text-[#FF2A9D]" />
           <span>Architecture & BEEP</span>
           @if (activeTab() === 'advisor') {
             <span class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#20B2AA]"></span>
@@ -259,7 +258,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#3EB991]]="activeTab() === 'live-gateway'"
           [class.text-[#8C94A8]]="activeTab() !== 'live-gateway'"
           (click)="activeTab.set('live-gateway'); loadLiveBackendData()">
-          <span class="material-icons text-sm text-[#3EB991]">cloud_sync</span>
+          <app-tabler-icon name="cloud_sync" size="16" class="text-[#3EB991]" />
           <span>Live Backend Gateway</span>
           <span class="w-1.5 h-1.5 rounded-full bg-[#3EB991] animate-pulse"></span>
           @if (activeTab() === 'live-gateway') {
@@ -275,7 +274,7 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#151922]/90 backdrop-blur-xl p-3 rounded-2xl border border-white/10">
             <!-- Search -->
             <div class="flex items-center space-x-2 bg-[#0E1015] px-3 py-1.5 rounded-xl border border-white/10 w-full sm:w-80">
-              <span class="material-icons text-xs text-[#8C94A8]">search</span>
+              <app-tabler-icon name="search" size="12" class="text-[#8C94A8]" />
               <input
                 type="text"
                 class="bg-transparent border-none text-xs text-white focus:outline-none w-full placeholder-[#8C94A8]"
@@ -295,7 +294,7 @@ import { NotificationService } from '../../../services/notification.service';
                   <div class="flex items-start justify-between">
                     <div>
                       <div class="flex items-center space-x-2">
-                        <span class="material-icons text-base text-[#20B2AA]">storage</span>
+                        <app-tabler-icon name="storage" size="18" class="text-[#20B2AA]" />
                         <h3 class="font-display font-bold text-white text-sm">{{ db.name }}</h3>
                       </div>
                       <div class="flex items-center space-x-2 mt-1 font-mono text-[11px] text-[#8C94A8]">
@@ -351,14 +350,14 @@ import { NotificationService } from '../../../services/notification.service';
                     <button
                       class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/5 transition-colors flex items-center space-x-1"
                       (click)="inspectDatabaseTables(db.id)">
-                      <span class="material-icons text-xs text-[#20B2AA]">view_list</span>
+                      <app-tabler-icon name="view_list" size="12" class="text-[#20B2AA]" />
                       <span>Explore Tables ({{ db.tables.length }})</span>
                     </button>
 
                     <button
                       class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/5 transition-colors flex items-center space-x-1"
                       (click)="openSdkForDatabase(db)">
-                      <span class="material-icons text-xs text-[#3EB991]">code</span>
+                      <app-tabler-icon name="code" size="12" class="text-[#3EB991]" />
                       <span>SDK Code</span>
                     </button>
                   </div>
@@ -369,14 +368,14 @@ import { NotificationService } from '../../../services/notification.service';
                       class="w-7 h-7 rounded-lg hover:bg-white/10 text-[#8C94A8] hover:text-white flex items-center justify-center transition-colors"
                       (click)="toggleDatabaseState(db.id, !db.enabled)"
                       [title]="db.enabled ? 'Pause / Disable Database' : 'Resume / Enable Database'">
-                      <span class="material-icons text-sm">{{ db.enabled ? 'pause_circle' : 'play_circle' }}</span>
+                      <app-tabler-icon [name]="db.enabled ? 'pause_circle' : 'play_circle'" size="16" />
                     </button>
 
                     <button
                       class="w-7 h-7 rounded-lg hover:bg-red-500/20 text-[#8C94A8] hover:text-red-400 flex items-center justify-center transition-colors"
                       (click)="deleteDatabase(db.id, db.name)"
                       title="Delete Database (Admin only)">
-                      <span class="material-icons text-sm">delete_outline</span>
+                      <app-tabler-icon name="delete_outline" size="16" />
                     </button>
                   </div>
                 </div>
@@ -385,7 +384,7 @@ import { NotificationService } from '../../../services/notification.service';
 
             @if (filteredDatabases().length === 0) {
               <div class="col-span-2 py-12 text-center text-[#8C94A8] bg-[#151922]/50 rounded-2xl border border-white/5">
-                <span class="material-icons text-4xl mb-2 text-[#8C94A8]">folder_off</span>
+                <app-tabler-icon name="folder_off" size="36" class="mb-2 text-[#8C94A8]" />
                 <p class="font-display font-semibold text-white">No databases matched your filter</p>
                 <p class="text-xs mt-1">Try resetting search filters or click "Create Database".</p>
               </div>
@@ -400,7 +399,7 @@ import { NotificationService } from '../../../services/notification.service';
           <!-- Active Database Selector -->
           <div class="bg-[#151922]/90 backdrop-blur-xl p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center space-x-3">
-              <span class="material-icons text-xl text-[#20B2AA]">account_tree</span>
+              <app-tabler-icon name="account_tree" size="20" class="text-[#20B2AA]" />
               <div>
                 <span class="text-[10px] text-[#8C94A8] uppercase tracking-wider font-mono">Current Target Database:</span>
                 <div class="font-display font-bold text-sm text-white flex items-center space-x-2">
@@ -423,7 +422,7 @@ import { NotificationService } from '../../../services/notification.service';
               <button
                 class="px-3 py-1.5 rounded-xl bg-[#20B2AA] hover:bg-[#3EB991] text-[#0E1015] text-xs font-bold transition-all flex items-center space-x-1"
                 (click)="openCreateTableModal()">
-                <span class="material-icons text-xs">add</span>
+                <app-tabler-icon name="add" size="12" />
                 <span class="font-display">New Table</span>
               </button>
             </div>
@@ -474,7 +473,7 @@ import { NotificationService } from '../../../services/notification.service';
                     <div class="flex items-center justify-between pb-3 border-b border-white/10">
                       <div>
                         <div class="flex items-center space-x-2">
-                          <span class="material-icons text-base text-[#20B2AA]">table_chart</span>
+                          <app-tabler-icon name="table_chart" size="18" class="text-[#20B2AA]" />
                           <h4 class="font-display font-bold text-sm text-white">{{ currentTbl.name }}</h4>
                           <span class="text-[10px] font-mono bg-white/5 px-2 py-0.5 rounded text-[#8C94A8]">
                             {{ currentTbl.id }}
@@ -488,7 +487,7 @@ import { NotificationService } from '../../../services/notification.service';
                       <button
                         class="px-2.5 py-1 rounded-lg hover:bg-red-500/20 text-[#8C94A8] hover:text-red-400 text-xs border border-white/10 transition-colors flex items-center space-x-1"
                         (click)="deleteTable(currentDb.id, currentTbl.id)">
-                        <span class="material-icons text-xs">delete</span>
+                        <app-tabler-icon name="delete" size="12" />
                         <span>Drop Table</span>
                       </button>
                     </div>
@@ -540,7 +539,7 @@ import { NotificationService } from '../../../services/notification.service';
                   </div>
                 } @else {
                   <div class="py-16 text-center text-[#8C94A8]">
-                    <span class="material-icons text-3xl mb-1">view_column</span>
+                    <app-tabler-icon name="view_column" size="32" class="mb-1" />
                     <p class="text-xs">Select a table on the left to inspect its schema and sample records.</p>
                   </div>
                 }
@@ -558,7 +557,7 @@ import { NotificationService } from '../../../services/notification.service';
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 class="font-display text-sm font-bold text-white flex items-center space-x-2">
-                  <span class="material-icons text-[#20B2AA] text-base">terminal</span>
+                  <app-tabler-icon name="terminal" size="18" class="text-[#20B2AA]" />
                   <span>Server SDK Code Generator (Create Database)</span>
                 </h3>
                 <p class="text-xs text-[#8C94A8] mt-0.5">
@@ -571,7 +570,7 @@ import { NotificationService } from '../../../services/notification.service';
                 class="px-3.5 py-1.5 rounded-xl bg-[#3EB991] hover:bg-[#20B2AA] text-[#0E1015] text-xs font-bold transition-all shadow-lg flex items-center space-x-1.5 active:scale-95"
                 [disabled]="isSimulatingSdk()"
                 (click)="runSdkSimulation()">
-                <span class="material-icons text-xs" [class.animate-spin]="isSimulatingSdk()">play_arrow</span>
+                <app-tabler-icon name="play_arrow" size="12" />
                 <span>{{ isSimulatingSdk() ? 'Executing...' : 'Run in Sandbox' }}</span>
               </button>
             </div>
@@ -649,7 +648,7 @@ import { NotificationService } from '../../../services/notification.service';
               <button
                 class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-mono transition-colors flex items-center space-x-1"
                 (click)="copyCodeToClipboard()">
-                <span class="material-icons text-xs text-[#20B2AA]">{{ copiedCode() ? 'check' : 'content_copy' }}</span>
+                <app-tabler-icon [name]="copiedCode() ? 'check' : 'content_copy'" size="12" class="text-[#20B2AA]" />
                 <span>{{ copiedCode() ? 'Copied!' : 'Copy Code' }}</span>
               </button>
             </div>
@@ -664,7 +663,7 @@ import { NotificationService } from '../../../services/notification.service';
             <div class="bg-[#151922]/90 backdrop-blur-xl p-4 rounded-2xl border border-[#3EB991]/40 shadow-2xl space-y-3 animate-fade-in">
               <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <div class="flex items-center space-x-2 text-[#3EB991]">
-                  <span class="material-icons text-sm">check_circle</span>
+                  <app-tabler-icon name="check_circle" size="16" />
                   <span class="font-display font-bold text-xs">Sandbox Execution Succeeded</span>
                 </div>
                 <div class="flex items-center space-x-2 text-[10px] font-mono text-[#8C94A8]">
@@ -699,9 +698,7 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-[#151922]/90 backdrop-blur-xl p-5 rounded-2xl border border-white/10 space-y-3">
               <div class="flex items-center space-x-2">
-                <span class="w-8 h-8 rounded-xl bg-[#20B2AA]/20 text-[#20B2AA] flex items-center justify-center material-icons text-base">
-                  cloud_queue
-                </span>
+                <app-tabler-icon name="cloud_queue" size="18" class="w-8 h-8 rounded-xl bg-[#20B2AA]/20 text-[#20B2AA] flex items-center justify-center" />
                 <h3 class="font-display font-bold text-white text-sm">Shared Infrastructure</h3>
               </div>
               <p class="text-xs text-[#8C94A8] leading-relaxed">
@@ -716,9 +713,7 @@ import { NotificationService } from '../../../services/notification.service';
 
             <div class="bg-[#151922]/90 backdrop-blur-xl p-5 rounded-2xl border border-[#E0218A]/30 space-y-3">
               <div class="flex items-center space-x-2">
-                <span class="w-8 h-8 rounded-xl bg-[#E0218A]/20 text-[#FF2A9D] flex items-center justify-center material-icons text-base">
-                  memory
-                </span>
+                <app-tabler-icon name="memory" size="18" class="w-8 h-8 rounded-xl bg-[#E0218A]/20 text-[#FF2A9D] flex items-center justify-center" />
                 <h3 class="font-display font-bold text-white text-sm">Dedicated Infrastructure</h3>
               </div>
               <p class="text-xs text-[#8C94A8] leading-relaxed">
@@ -746,7 +741,7 @@ import { NotificationService } from '../../../services/notification.service';
                 (keydown.enter)="triggerBeepSass()"
                 title="Click BEEP for sassy remarks">
                 <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#6A0DAD] to-[#E0218A] flex items-center justify-center text-white shadow-[0_0_25px_rgba(224,33,138,0.4)] animate-bounce-once">
-                  <span class="material-icons text-3xl">smart_toy</span>
+                  <app-tabler-icon name="smart_toy" size="32" />
                 </div>
                 <!-- Mini sass badge -->
                 <span class="absolute -bottom-1 -right-1 bg-[#20B2AA] text-[#0E1015] text-[9px] font-bold px-1.5 py-0.2 rounded-full font-mono">
@@ -802,7 +797,7 @@ import { NotificationService } from '../../../services/notification.service';
               <button
                 class="px-3 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-white text-[11px] font-display transition-colors border border-white/10 flex items-center space-x-1"
                 (click)="triggerBeepSass()">
-                <span class="material-icons text-xs text-[#FF2A9D]">refresh</span>
+                <app-tabler-icon name="refresh" size="12" class="text-[#FF2A9D]" />
                 <span>Get Fresh Sass</span>
               </button>
             </div>
@@ -818,7 +813,7 @@ import { NotificationService } from '../../../services/notification.service';
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 rounded-2xl bg-[#3EB991]/20 border border-[#3EB991]/40 flex items-center justify-center text-[#3EB991]">
-                  <span class="material-icons text-xl">hub</span>
+                  <app-tabler-icon name="hub" size="20" />
                 </div>
                 <div>
                   <h3 class="font-display font-bold text-white text-sm flex items-center space-x-2">
@@ -844,7 +839,7 @@ import { NotificationService } from '../../../services/notification.service';
                   class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-all flex items-center space-x-1.5 active:scale-95"
                   (click)="loadLiveBackendData()"
                   [disabled]="liveLoading()">
-                  <span class="material-icons text-xs text-[#3EB991]" [class.animate-spin]="liveLoading()">refresh</span>
+                  <app-tabler-icon name="refresh" size="12" class="text-[#3EB991]" />
                   <span>{{ liveLoading() ? 'Syncing...' : 'Ping Node' }}</span>
                 </button>
               </div>
@@ -888,7 +883,7 @@ import { NotificationService } from '../../../services/notification.service';
               <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-[#20B2AA] font-mono flex items-center justify-between">
                 <span>{{ liveActionStatus() }}</span>
                 <button type="button" class="text-[#8C94A8] hover:text-white" (click)="liveActionStatus.set(null)">
-                  <span class="material-icons text-xs">close</span>
+                  <app-tabler-icon name="close" size="12" />
                 </button>
               </div>
             }
@@ -899,7 +894,7 @@ import { NotificationService } from '../../../services/notification.service';
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div>
                 <h3 class="font-display font-bold text-white text-sm flex items-center space-x-2">
-                  <span class="material-icons text-base text-[#20B2AA]">folder_special</span>
+                  <app-tabler-icon name="folder_special" size="18" class="text-[#20B2AA]" />
                   <span>Projects Repository (Strict Ownership &amp; Immutability)</span>
                   <span class="text-[10px] bg-[#20B2AA]/20 text-[#20B2AA] px-2 py-0.5 rounded-full font-mono">
                     {{ liveProjects().length }} Records
@@ -965,11 +960,11 @@ import { NotificationService } from '../../../services/notification.service';
                 [class.border-[#FF4D6D]/40]="!test.success"
                 [class.text-[#FF4D6D]]="!test.success">
                 <div class="flex items-center space-x-2">
-                  <span class="material-icons text-sm">{{ test.success ? 'verified' : 'gpp_bad' }}</span>
+                  <app-tabler-icon [name]="test.success ? 'verified' : 'gpp_bad'" size="16" />
                   <span>{{ test.message }}</span>
                 </div>
                 <button type="button" class="text-[#8C94A8] hover:text-white" (click)="immutabilityTestResult.set(null)">
-                  <span class="material-icons text-xs">close</span>
+                  <app-tabler-icon name="close" size="12" />
                 </button>
               </div>
             }
@@ -1007,7 +1002,7 @@ import { NotificationService } from '../../../services/notification.service';
                   class="w-full h-full py-1.5 rounded-lg bg-[#20B2AA] hover:bg-[#3EB991] text-[#0E1015] font-bold text-xs font-display flex items-center justify-center space-x-1 transition-all active:scale-95"
                   (click)="createLiveProjectAction()"
                   [disabled]="!newProjName().trim() || liveLoading()">
-                  <span class="material-icons text-xs">add</span>
+                  <app-tabler-icon name="add" size="12" />
                   <span>Create Project</span>
                 </button>
               </div>
@@ -1029,15 +1024,15 @@ import { NotificationService } from '../../../services/notification.service';
 
                   <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono pt-1 border-t border-white/5">
                     <span class="bg-[#3EB991]/15 text-[#3EB991] px-2 py-0.5 rounded border border-[#3EB991]/30 flex items-center space-x-1">
-                      <span class="material-icons text-[10px]">person</span>
+                      <app-tabler-icon name="person" size="10" class="text-[10px]" />
                       <span>createdBy: {{ proj.createdBy || 'usr_operator_7842' }}</span>
-                      <span class="material-icons text-[10px] text-[#8C94A8]" title="Immutable field">lock</span>
+                      <app-tabler-icon name="lock" size="10" class="text-[10px] text-[#8C94A8]" />
                     </span>
 
                     <span class="bg-[#20B2AA]/15 text-[#20B2AA] px-2 py-0.5 rounded border border-[#20B2AA]/30 flex items-center space-x-1">
-                      <span class="material-icons text-[10px]">groups</span>
+                      <app-tabler-icon name="groups" size="10" class="text-[10px]" />
                       <span>teamId: {{ proj.teamId || 'personal' }}</span>
-                      <span class="material-icons text-[10px] text-[#8C94A8]" title="Immutable field">lock</span>
+                      <app-tabler-icon name="lock" size="10" class="text-[10px] text-[#8C94A8]" />
                     </span>
                   </div>
 
@@ -1052,7 +1047,7 @@ import { NotificationService } from '../../../services/notification.service';
                         class="px-2 py-1 rounded bg-[#FF2A9D]/10 hover:bg-[#FF2A9D]/20 text-[#FF2A9D] border border-[#FF2A9D]/30 text-[10px] font-mono transition-all flex items-center space-x-1"
                         (click)="testImmutabilityViolationAction(proj)"
                         title="Simulate illegal modification to createdBy and verify server rejects it">
-                        <span class="material-icons text-[10px]">security</span>
+                        <app-tabler-icon name="security" size="10" class="text-[10px]" />
                         <span>Test Immutability</span>
                       </button>
 
@@ -1061,7 +1056,7 @@ import { NotificationService } from '../../../services/notification.service';
                         class="p-1 rounded bg-white/5 hover:bg-red-500/20 text-[#8C94A8] hover:text-red-400 transition-colors"
                         (click)="deleteLiveProjectAction(proj.$id || '')"
                         title="Delete Project">
-                        <span class="material-icons text-xs">delete</span>
+                        <app-tabler-icon name="delete" size="12" />
                       </button>
                     </div>
                   </div>
@@ -1079,7 +1074,7 @@ import { NotificationService } from '../../../services/notification.service';
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <h3 class="font-display font-bold text-white text-sm flex items-center space-x-2">
-                  <span class="material-icons text-base text-[#3EB991]">table_rows</span>
+                  <app-tabler-icon name="table_rows" size="18" class="text-[#3EB991]" />
                   <span>Items Repository (Authoritative Access Wrapper)</span>
                   <span class="text-[10px] bg-[#3EB991]/20 text-[#3EB991] px-2 py-0.5 rounded-full font-mono">
                     {{ liveItems().length }} Items
@@ -1107,7 +1102,7 @@ import { NotificationService } from '../../../services/notification.service';
                   class="w-full h-full py-1.5 rounded-lg bg-[#3EB991] hover:bg-[#20B2AA] text-[#0E1015] font-bold text-xs font-display flex items-center justify-center space-x-1 transition-all active:scale-95"
                   (click)="createLiveItemAction()"
                   [disabled]="!newItemTitle().trim() || liveLoading()">
-                  <span class="material-icons text-xs">add</span>
+                  <app-tabler-icon name="add" size="12" />
                   <span>Insert Row</span>
                 </button>
               </div>
@@ -1118,7 +1113,7 @@ import { NotificationService } from '../../../services/notification.service';
               @for (item of liveItems(); track item.$id) {
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#12141A] border border-white/5 text-xs">
                   <div class="flex items-center space-x-2.5">
-                    <span class="material-icons text-xs text-[#3EB991]">label</span>
+                    <app-tabler-icon name="label" size="12" class="text-[#3EB991]" />
                     <span class="text-white font-medium">{{ item.title }}</span>
                     <span class="text-[10px] text-[#8C94A8] font-mono">({{ item.teamId || 'personal' }})</span>
                   </div>
@@ -1128,7 +1123,7 @@ import { NotificationService } from '../../../services/notification.service';
                       type="button"
                       class="text-[#8C94A8] hover:text-red-400 p-1"
                       (click)="deleteLiveItemAction(item.$id || '')">
-                      <span class="material-icons text-xs">delete</span>
+                      <app-tabler-icon name="delete" size="12" />
                     </button>
                   </div>
                 </div>
@@ -1140,7 +1135,7 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="bg-[#151922]/90 backdrop-blur-xl p-5 rounded-2xl border border-white/10 space-y-4">
             <div class="border-b border-white/10 pb-3">
               <h3 class="font-display font-bold text-white text-sm flex items-center space-x-2">
-                <span class="material-icons text-base text-[#FF2A9D]">cloud_upload</span>
+                <app-tabler-icon name="cloud_upload" size="18" class="text-[#FF2A9D]" />
                 <span>Storage Pipeline: Base64 &lt;-&gt; InputFile Conversion Flow</span>
               </h3>
               <p class="text-[11px] text-[#8C94A8] mt-0.5">
@@ -1196,7 +1191,7 @@ import { NotificationService } from '../../../services/notification.service';
                   class="w-full py-2 rounded-xl bg-[#FF2A9D] hover:bg-[#E0218A] text-white font-bold text-xs font-display flex items-center justify-center space-x-1.5 transition-all shadow-lg active:scale-95"
                   (click)="uploadLiveFileAction()"
                   [disabled]="liveLoading()">
-                  <span class="material-icons text-xs">upload_file</span>
+                  <app-tabler-icon name="upload_file" size="12" />
                   <span>Upload &amp; Generate File ID</span>
                 </button>
               </div>
@@ -1219,7 +1214,7 @@ import { NotificationService } from '../../../services/notification.service';
                     class="flex-1 py-2 rounded-xl bg-[#20B2AA] hover:bg-[#3EB991] text-[#0E1015] font-bold text-xs font-display flex items-center justify-center space-x-1.5 transition-all active:scale-95"
                     (click)="downloadLiveFileAction()"
                     [disabled]="liveLoading()">
-                    <span class="material-icons text-xs">download</span>
+                    <app-tabler-icon name="download" size="12" />
                     <span>Fetch as Data URL</span>
                   </button>
                   <button
@@ -1227,7 +1222,7 @@ import { NotificationService } from '../../../services/notification.service';
                     class="px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-[#8C94A8] hover:text-red-400 font-mono text-xs border border-white/10 transition-colors"
                     (click)="deleteLiveFileAction()"
                     title="Purge file from bucket">
-                    <span class="material-icons text-xs">delete</span>
+                    <app-tabler-icon name="delete" size="12" />
                   </button>
                 </div>
 
@@ -1245,7 +1240,7 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="bg-[#151922]/90 backdrop-blur-xl p-5 rounded-2xl border border-white/10 space-y-4">
             <div class="border-b border-white/10 pb-3">
               <h3 class="font-display font-bold text-white text-sm flex items-center space-x-2">
-                <span class="material-icons text-base text-[#dfb7ff]">mark_email_read</span>
+                <app-tabler-icon name="mark_email_read" size="18" class="text-[#dfb7ff]" />
                 <span>Centralized Messaging Gateway (Email, Push, SMS)</span>
               </h3>
               <p class="text-[11px] text-[#8C94A8] mt-0.5">
@@ -1259,7 +1254,7 @@ import { NotificationService } from '../../../services/notification.service';
                 class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-left flex items-start space-x-2.5 active:scale-95"
                 (click)="sendLiveEmailAction()"
                 [disabled]="liveLoading()">
-                <span class="material-icons text-base text-[#20B2AA]">email</span>
+                <app-tabler-icon name="email" size="18" class="text-[#20B2AA]" />
                 <div>
                   <div class="font-display font-bold text-white text-xs">Send Email</div>
                   <div class="text-[10px] text-[#8C94A8] mt-0.5 font-mono">POST /api/messaging/email</div>
@@ -1271,7 +1266,7 @@ import { NotificationService } from '../../../services/notification.service';
                 class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-left flex items-start space-x-2.5 active:scale-95"
                 (click)="sendLivePushAction()"
                 [disabled]="liveLoading()">
-                <span class="material-icons text-base text-[#FF2A9D]">notifications_active</span>
+                <app-tabler-icon name="notifications_active" size="18" class="text-[#FF2A9D]" />
                 <div>
                   <div class="font-display font-bold text-white text-xs">Dispatch Push</div>
                   <div class="text-[10px] text-[#8C94A8] mt-0.5 font-mono">POST /api/messaging/push</div>
@@ -1283,7 +1278,7 @@ import { NotificationService } from '../../../services/notification.service';
                 class="p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-left flex items-start space-x-2.5 active:scale-95"
                 (click)="sendLiveSMSAction()"
                 [disabled]="liveLoading()">
-                <span class="material-icons text-base text-[#3EB991]">sms</span>
+                <app-tabler-icon name="sms" size="18" class="text-[#3EB991]" />
                 <div>
                   <div class="font-display font-bold text-white text-xs">Send SMS</div>
                   <div class="text-[10px] text-[#8C94A8] mt-0.5 font-mono">POST /api/messaging/sms</div>
@@ -1300,13 +1295,13 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="bg-[#151922] border border-white/10 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
               <div class="flex items-center space-x-2">
-                <span class="material-icons text-[#20B2AA]">storage</span>
+                <app-tabler-icon name="storage" size="16" class="text-[#20B2AA]" />
                 <h3 class="font-display font-bold text-base text-white">Create New Database</h3>
               </div>
               <button
                 class="w-7 h-7 rounded-lg hover:bg-white/10 text-[#8C94A8] hover:text-white flex items-center justify-center"
                 (click)="showCreateDbModal.set(false)">
-                <span class="material-icons text-sm">close</span>
+                <app-tabler-icon name="close" size="16" />
               </button>
             </div>
 
@@ -1377,7 +1372,7 @@ import { NotificationService } from '../../../services/notification.service';
               <!-- Error Message if any -->
               @if (createErrorMessage()) {
                 <div class="p-2.5 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 text-xs flex items-center space-x-2">
-                  <span class="material-icons text-sm">error</span>
+                  <app-tabler-icon name="error" size="16" />
                   <span>{{ createErrorMessage() }}</span>
                 </div>
               }
@@ -1406,13 +1401,13 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="bg-[#151922] border border-white/10 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
               <div class="flex items-center space-x-2">
-                <span class="material-icons text-[#20B2AA]">view_column</span>
+                <app-tabler-icon name="view_column" size="16" class="text-[#20B2AA]" />
                 <h3 class="font-display font-bold text-base text-white">Create Table</h3>
               </div>
               <button
                 class="w-7 h-7 rounded-lg hover:bg-white/10 text-[#8C94A8] hover:text-white flex items-center justify-center"
                 (click)="showCreateTableModal.set(false)">
-                <span class="material-icons text-sm">close</span>
+                <app-tabler-icon name="close" size="16" />
               </button>
             </div>
 
@@ -1448,7 +1443,7 @@ import { NotificationService } from '../../../services/notification.service';
 
               @if (createTableError()) {
                 <div class="p-2.5 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 text-xs flex items-center space-x-2">
-                  <span class="material-icons text-sm">error</span>
+                  <app-tabler-icon name="error" size="16" />
                   <span>{{ createTableError() }}</span>
                 </div>
               }

@@ -1,4 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProjectRecord } from '../../../services/appwrite-backend-api.service';
@@ -8,7 +9,7 @@ import { ProjectFormComponent } from './project-form.component';
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule, ProjectFormComponent],
+  imports: [CommonModule, DatePipe, FormsModule, ProjectFormComponent, TablerIconComponent],
   template: `
     <div class="h-full flex flex-col space-y-4 font-['Lexend'] text-white select-none">
       <!-- Header Bar -->
@@ -28,7 +29,7 @@ import { ProjectFormComponent } from './project-form.component';
         <div class="flex items-center space-x-2">
           <!-- Search input -->
           <div class="relative">
-            <span class="material-icons absolute left-2.5 top-2 text-xs text-[#8C94A8]">search</span>
+            <app-tabler-icon name="search" size="12" class="absolute left-2.5 top-2 text-[#8C94A8]" />
             <input
               type="text"
               placeholder="Search projects..."
@@ -41,7 +42,7 @@ import { ProjectFormComponent } from './project-form.component';
             type="button"
             class="px-3.5 py-1.5 rounded-xl bg-[#20B2AA] hover:bg-[#3EB991] text-[#0E1015] text-xs font-bold font-display shadow-[0_0_15px_rgba(32,178,170,0.3)] flex items-center space-x-1.5 transition-all active:scale-95"
             (click)="showCreateModal.set(true)">
-            <span class="material-icons text-xs">add_circle</span>
+            <app-tabler-icon name="add_circle" size="12" />
             <span>New Project</span>
           </button>
         </div>
@@ -104,7 +105,7 @@ import { ProjectFormComponent } from './project-form.component';
         <div class="p-3 rounded-xl bg-[#20B2AA]/15 border border-[#20B2AA]/40 text-[#20B2AA] text-xs font-mono flex items-center justify-between shrink-0">
           <span>{{ actionMessage() }}</span>
           <button type="button" class="text-white hover:text-[#20B2AA]" (click)="actionMessage.set(null)">
-            <span class="material-icons text-xs">close</span>
+            <app-tabler-icon name="close" size="12" />
           </button>
         </div>
       }
@@ -113,7 +114,7 @@ import { ProjectFormComponent } from './project-form.component';
       <div class="flex-1 overflow-y-auto pr-1">
         @if (projectService.isLoading() && filteredProjects().length === 0) {
           <div class="flex flex-col items-center justify-center h-48 space-y-2 text-[#8C94A8]">
-            <span class="material-icons animate-spin text-2xl text-[#20B2AA]">refresh</span>
+            <app-tabler-icon name="refresh" size="24" class="animate-spin text-[#20B2AA]" />
             <span class="text-xs font-mono">Querying Appwrite TablesDB...</span>
           </div>
         } @else {
@@ -136,15 +137,15 @@ import { ProjectFormComponent } from './project-form.component';
                   <!-- Metadata Badges -->
                   <div class="flex flex-wrap items-center gap-2 pt-3 mt-3 border-t border-white/5 text-[10px] font-mono">
                     <span class="bg-[#3EB991]/15 text-[#3EB991] px-2 py-0.5 rounded border border-[#3EB991]/30 flex items-center space-x-1">
-                      <span class="material-icons text-[10px]">person</span>
+                      <app-tabler-icon name="person" size="10" class="text-[10px]" />
                       <span>createdBy: {{ proj.createdBy || 'usr_operator_7842' }}</span>
-                      <span class="material-icons text-[10px] text-[#8C94A8]" title="Immutable">lock</span>
+                      <app-tabler-icon name="lock" size="10" class="text-[10px] text-[#8C94A8]" />
                     </span>
 
                     <span class="bg-[#20B2AA]/15 text-[#20B2AA] px-2 py-0.5 rounded border border-[#20B2AA]/30 flex items-center space-x-1">
-                      <span class="material-icons text-[10px]">groups</span>
+                      <app-tabler-icon name="groups" size="10" class="text-[10px]" />
                       <span>teamId: {{ proj.teamId || 'personal' }}</span>
-                      <span class="material-icons text-[10px] text-[#8C94A8]" title="Immutable">lock</span>
+                      <app-tabler-icon name="lock" size="10" class="text-[10px] text-[#8C94A8]" />
                     </span>
                   </div>
                 </div>
@@ -160,7 +161,7 @@ import { ProjectFormComponent } from './project-form.component';
                       class="px-2.5 py-1 rounded-lg bg-[#FF2A9D]/10 hover:bg-[#FF2A9D]/20 text-[#FF2A9D] border border-[#FF2A9D]/30 text-[11px] font-mono transition-all flex items-center space-x-1"
                       (click)="testImmutability(proj)"
                       title="Verify backend rejects illegal update to immutable createdBy/teamId">
-                      <span class="material-icons text-[11px]">security</span>
+                      <app-tabler-icon name="security" size="16" class="text-[11px]" />
                       <span>Test Immutability</span>
                     </button>
 
@@ -169,14 +170,14 @@ import { ProjectFormComponent } from './project-form.component';
                       class="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-[#8C94A8] hover:text-red-400 transition-colors"
                       (click)="deleteProject(proj.$id || '')"
                       title="Delete Project">
-                      <span class="material-icons text-sm">delete</span>
+                      <app-tabler-icon name="delete" size="16" />
                     </button>
                   </div>
                 </div>
               </div>
             } @empty {
               <div class="col-span-full py-16 text-center space-y-2 bg-[#151922]/50 border border-white/5 rounded-2xl">
-                <span class="material-icons text-3xl text-[#8C94A8]">folder_off</span>
+                <app-tabler-icon name="folder_off" size="32" class="text-[#8C94A8]" />
                 <p class="text-xs text-[#8C94A8] font-mono">No projects found matching current tenant filter.</p>
                 <button
                   type="button"

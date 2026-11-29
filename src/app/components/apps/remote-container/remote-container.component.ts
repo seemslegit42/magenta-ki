@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, Input, inject, OnInit, signal, ViewChild, ViewContainerRef } from '@angular/core';
 import { ProcessDescriptor, RemoteDefinition } from '../../../models/webos.models';
 import { NativeFederationService } from '../../../services/native-federation.service';
@@ -6,14 +7,14 @@ import { NativeFederationService } from '../../../services/native-federation.ser
 @Component({
   selector: 'app-remote-container',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TablerIconComponent],
   template: `
     <div class="space-y-4 p-2 font-['Lexend'] text-[#F5FFFA]">
       <!-- Header Bar -->
       <div class="flex items-center justify-between border-b border-white/10 pb-3 gap-2">
         <div class="flex items-center space-x-3 overflow-hidden">
           <div class="w-9 h-9 rounded-xl bg-[#20B2AA]/15 border border-[#20B2AA]/30 flex items-center justify-center text-[#20B2AA] shrink-0">
-            <span class="material-icons text-lg">hub</span>
+            <app-tabler-icon name="hub" size="18" />
           </div>
           <div class="truncate">
             <h3 class="font-['Comfortaa'] font-bold text-sm text-[#F5FFFA] flex items-center space-x-2">
@@ -56,7 +57,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
             class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:bg-white/20 text-[#F5FFFA] text-[11px] font-mono border border-white/10 transition-colors flex items-center space-x-1 cursor-pointer"
             (click)="testProbe()"
             [disabled]="isTesting()">
-            <span class="material-icons text-xs" [class.animate-spin]="isTesting()">refresh</span>
+            <app-tabler-icon name="refresh" size="12" />
             <span>{{ isTesting() ? 'Probing...' : 'Probe' }}</span>
           </button>
         </div>
@@ -93,7 +94,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
       <div class="bg-[#10141D] border border-white/10 rounded-xl p-4">
         <div class="flex items-center justify-between mb-3 border-b border-white/5 pb-2">
           <h4 class="font-['Comfortaa'] font-semibold text-xs text-[#F5FFFA] flex items-center space-x-2">
-            <span class="material-icons text-sm text-[#20B2AA]">memory</span>
+            <app-tabler-icon name="memory" size="16" class="text-[#20B2AA]" />
             <span>Remote Micro-Frontend Host</span>
           </h4>
           <span class="text-[10px] font-mono text-[#8C94A8]">PID: {{ pid }}</span>
@@ -105,7 +106,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
         @if (status() === 'ONLINE') {
           <div class="p-3.5 rounded-xl bg-[#3EB991]/10 border border-[#3EB991]/30 text-[#F5FFFA] space-y-1.5">
             <div class="flex items-center space-x-2 text-[#3EB991]">
-              <span class="material-icons text-sm">check_circle</span>
+              <app-tabler-icon name="check_circle" size="16" />
               <span class="font-semibold text-xs">Remote Module Verified Active</span>
             </div>
             <p class="text-xs text-[#F5FFFA]/90 leading-relaxed font-['Lexend']">
@@ -115,7 +116,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
         } @else {
           <div class="p-4 rounded-xl bg-white/5 border border-white/10 text-[#F5FFFA] space-y-3">
             <div class="flex items-start space-x-3">
-              <span class="material-icons text-lg text-[#20B2AA] mt-0.5">cloud_queue</span>
+              <app-tabler-icon name="cloud_queue" size="18" class="text-[#20B2AA] mt-0.5" />
               <div>
                 <h5 class="font-semibold text-xs text-white">Standby Sandbox Container</h5>
                 <p class="text-xs text-[#8C94A8] mt-1 leading-relaxed">
@@ -130,7 +131,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
                 type="button"
                 class="px-3.5 py-1.5 rounded-lg bg-[#20B2AA] hover:bg-[#1E9F98] text-[#0E1015] text-xs font-bold transition-all flex items-center space-x-1.5 shadow-md cursor-pointer"
                 (click)="testProbe()">
-                <span class="material-icons text-xs">bolt</span>
+                <app-tabler-icon name="bolt" size="12" />
                 <span>Probe Endpoint</span>
               </button>
 
@@ -138,7 +139,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
                 type="button"
                 class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-mono border border-white/10 transition-colors flex items-center space-x-1.5 cursor-pointer"
                 (click)="simulateMount()">
-                <span class="material-icons text-xs">play_circle_outline</span>
+                <app-tabler-icon name="play_circle_outline" size="12" />
                 <span>Simulate Dynamic Mount</span>
               </button>
             </div>
@@ -150,7 +151,7 @@ import { NativeFederationService } from '../../../services/native-federation.ser
       <div class="bg-[#090C12] border border-white/10 rounded-xl p-3 font-mono text-[10px]">
         <div class="flex items-center justify-between text-[#8C94A8] border-b border-white/5 pb-1.5 mb-2">
           <span class="flex items-center space-x-1.5">
-            <span class="material-icons text-xs text-[#20B2AA]">terminal</span>
+            <app-tabler-icon name="terminal" size="12" class="text-[#20B2AA]" />
             <span>Native Federation Diagnostic Stream</span>
           </span>
           <span class="text-[9px] text-[#20B2AA]">Host: Port 3000</span>

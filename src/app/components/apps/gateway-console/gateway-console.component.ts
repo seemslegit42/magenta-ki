@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PoAContributionParams, PoARewardResult } from '../../../models/webos.models';
@@ -9,13 +10,13 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
 @Component({
   selector: 'app-gateway-console',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, TablerIconComponent],
   template: `
     <div class="space-y-6">
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div>
           <h2 class="font-display text-xl font-bold text-white flex items-center space-x-2">
-            <span class="material-icons text-[#3EB991]">dns</span>
+            <app-tabler-icon name="dns" size="16" class="text-[#3EB991]" />
             <span>Control Plane Gateway, Distributed Edge & The Ξ Economy</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1 font-body">API gateway proxy with session token validation, isolated per-tenant distributed edge queries, usage meters, and Cognitive Operations (Ξ) monetization.</p>
@@ -31,7 +32,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
           [class.font-bold]="activeTab() === 'xi'"
           [class.text-[#8C94A8]]="activeTab() !== 'xi'"
           (click)="activeTab.set('xi')">
-          <span class="material-icons text-sm">psychology</span>
+          <app-tabler-icon name="psychology" size="16" />
           <span>The Ξ Economy & CogniOps (Blueprint)</span>
         </button>
 
@@ -42,7 +43,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
           [class.font-bold]="activeTab() === 'polar'"
           [class.text-[#8C94A8]]="activeTab() !== 'polar'"
           (click)="activeTab.set('polar')">
-          <span class="material-icons text-sm">toll</span>
+          <app-tabler-icon name="toll" size="16" />
           <span>Polar Usage Meters & Billing ({{ polar.meters().length }})</span>
         </button>
 
@@ -53,7 +54,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
           [class.font-bold]="activeTab() === 'turso'"
           [class.text-[#8C94A8]]="activeTab() !== 'turso'"
           (click)="activeTab.set('turso')">
-          <span class="material-icons text-sm">terminal</span>
+          <app-tabler-icon name="terminal" size="16" />
           <span>Distributed Edge Console</span>
         </button>
 
@@ -64,7 +65,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
           [class.font-bold]="activeTab() === 'logs'"
           [class.text-[#8C94A8]]="activeTab() !== 'logs'"
           (click)="activeTab.set('logs')">
-          <span class="material-icons text-sm">security</span>
+          <app-tabler-icon name="security" size="16" />
           <span>Gateway Audit Stream</span>
         </button>
       </div>
@@ -102,7 +103,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
             <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
               <div class="flex items-center justify-between border-b border-white/5 pb-2">
                 <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                  <span class="material-icons text-xs text-[#3EB991]">calculate</span>
+                  <app-tabler-icon name="calculate" size="12" class="text-[#3EB991]" />
                   <span>1.1 CogniOps Floor Cost Decomposition</span>
                 </h3>
                 <span class="text-[10px] font-mono text-[#8C94A8]">Ξ_Floor = ∑(ω_i · C_i)</span>
@@ -148,7 +149,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
                 <button
                   class="w-full px-3 py-2 rounded-lg bg-[#3EB991] hover:bg-[#3EB991]/80 text-[#002116] text-xs font-bold font-mono transition-colors flex items-center justify-center space-x-1"
                   (click)="executeCogniOp()">
-                  <span class="material-icons text-xs">local_fire_department</span>
+                  <app-tabler-icon name="local_fire_department" size="12" />
                   <span>Burn 25 Ξ (Execute Agentic Coordination & Recognize Revenue)</span>
                 </button>
               </div>
@@ -158,7 +159,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
             <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
               <div class="flex items-center justify-between border-b border-white/5 pb-2">
                 <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                  <span class="material-icons text-xs text-[#20B2AA]">auto_awesome</span>
+                  <app-tabler-icon name="auto_awesome" size="12" class="text-[#20B2AA]" />
                   <span>3.2 Proof-of-Attribution (PoA) Reward Engine</span>
                 </h3>
                 <span class="text-[10px] font-mono text-[#8C94A8]">R_Ξ = M_Ξ · N_k · (F_k)^α · E_data</span>
@@ -205,7 +206,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
                 <button
                   class="w-full px-3 py-2 rounded-lg bg-[#20B2AA] hover:bg-[#20B2AA]/80 text-[#00201E] text-xs font-bold font-mono transition-colors flex items-center justify-center space-x-1"
                   (click)="mintPoaReward()">
-                  <span class="material-icons text-xs">token</span>
+                  <app-tabler-icon name="token" size="12" />
                   <span>Calculate & Mint Strategic PoA Reward (R_Ξ)</span>
                 </button>
 
@@ -224,7 +225,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
           <div class="bg-[#151922] border border-white/10 rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-white/5 pb-2">
               <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                <span class="material-icons text-xs text-[#6A0DAD]">tune</span>
+                <app-tabler-icon name="tune" size="12" class="text-[#6A0DAD]" />
                 <span>2.2 Hybrid Tiered Overage & Upgrade Threshold Advisor (U_upgrade)</span>
               </h3>
               <span class="text-[10px] font-mono text-[#8C94A8]">Behavioral Upgrade Incentive Formula</span>
@@ -274,7 +275,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
             <!-- 4.3 Sankey Flow Nodes -->
             <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
               <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                <span class="material-icons text-xs text-[#20B2AA]">alt_route</span>
+                <app-tabler-icon name="alt_route" size="12" class="text-[#20B2AA]" />
                 <span>4.3 Ξ Economic Flow Topology (Sankey Map)</span>
               </h3>
 
@@ -306,7 +307,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
             <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
               <div class="flex items-center justify-between border-b border-white/5 pb-2">
                 <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                  <span class="material-icons text-xs text-[#3EB991]">how_to_vote</span>
+                  <app-tabler-icon name="how_to_vote" size="12" class="text-[#3EB991]" />
                   <span>4.1 Hybrid Pricing & Value Committee (HPVC)</span>
                 </h3>
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#3EB991]/10 text-[#3EB991]">Decentralized Oversight</span>
@@ -377,13 +378,13 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
             <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
               <div class="flex items-center justify-between border-b border-white/5 pb-2">
                 <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                  <span class="material-icons text-xs text-[#3EB991]">speed</span>
+                  <app-tabler-icon name="speed" size="12" class="text-[#3EB991]" />
                   <span>Active Polar Usage Meters</span>
                 </h3>
                 <button
                   class="px-2.5 py-1 rounded bg-[#3EB991]/20 hover:bg-[#3EB991]/30 text-[#3EB991] text-xs font-mono transition-colors flex items-center space-x-1"
                   (click)="simulateAiUsageIngest()">
-                  <span class="material-icons text-xs">bolt</span>
+                  <app-tabler-icon name="bolt" size="12" />
                   <span>Ingest 1,500 Tokens</span>
                 </button>
               </div>
@@ -408,7 +409,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
 
             <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
               <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-                <span class="material-icons text-xs text-[#E0218A]">shopping_cart</span>
+                <app-tabler-icon name="shopping_cart" size="12" class="text-[#E0218A]" />
                 <span>Checkout Sessions & License Validator</span>
               </h3>
 
@@ -419,7 +420,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
                   <button
                     class="px-3.5 py-1.5 rounded-lg bg-[#6A0DAD] hover:bg-[#E0218A] text-white text-xs font-mono transition-colors flex items-center space-x-1"
                     (click)="generateCheckout()">
-                    <span class="material-icons text-xs">link</span>
+                    <app-tabler-icon name="link" size="12" />
                     <span>Generate Checkout Link</span>
                   </button>
                   @if (latestCheckoutUrl()) {
@@ -458,7 +459,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
             <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-              <span class="material-icons text-xs text-[#20B2AA]">code</span>
+              <app-tabler-icon name="code" size="12" class="text-[#20B2AA]" />
               <span>Distributed Edge Query Editor</span>
             </h3>
 
@@ -469,7 +470,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
             <button
               class="px-4 py-2 rounded-lg bg-[#3EB991] hover:bg-[#3EB991]/80 text-[#002116] text-xs font-semibold transition-colors flex items-center space-x-1 shadow-md"
               (click)="runQuery()">
-              <span class="material-icons text-xs">play_arrow</span>
+              <app-tabler-icon name="play_arrow" size="12" />
               <span>Execute Edge Query</span>
             </button>
 
@@ -499,7 +500,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
 
           <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
             <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-              <span class="material-icons text-xs text-[#20B2AA]">speed</span>
+              <app-tabler-icon name="speed" size="12" class="text-[#20B2AA]" />
               <span>Tenant Edge Routing Metadata</span>
             </h3>
             <div class="p-3 rounded-lg bg-black/30 border border-white/5 font-mono text-xs space-y-2">
@@ -516,7 +517,7 @@ import { XiEconomyService } from '../../../services/xi-economy.service';
       @if (activeTab() === 'logs') {
         <div class="bg-[#151922] border border-white/10 rounded-xl p-4 space-y-4">
           <h3 class="font-display text-sm font-semibold text-white flex items-center space-x-2">
-            <span class="material-icons text-xs text-[#E0218A]">security</span>
+            <app-tabler-icon name="security" size="12" class="text-[#E0218A]" />
             <span>Go Gateway & Polar Webhook Audit Stream</span>
           </h3>
 

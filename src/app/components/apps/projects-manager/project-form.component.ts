@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProjectService } from '../../../services/project.service';
@@ -6,19 +7,19 @@ import { ProjectService } from '../../../services/project.service';
 @Component({
   selector: 'app-project-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TablerIconComponent],
   template: `
     <div class="bg-[#151922] border border-white/10 rounded-2xl p-5 shadow-2xl font-['Lexend'] text-white space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <div class="flex items-center space-x-2">
-          <span class="material-icons text-[#20B2AA]">note_add</span>
+          <app-tabler-icon name="note_add" size="16" class="text-[#20B2AA]" />
           <h3 class="font-display font-bold text-sm text-white">Create New Project Entry</h3>
         </div>
         <button
           type="button"
           class="w-7 h-7 rounded-lg hover:bg-white/10 text-[#8C94A8] hover:text-white flex items-center justify-center transition-colors"
           (click)="cancelled.emit()">
-          <span class="material-icons text-sm">close</span>
+          <app-tabler-icon name="close" size="16" />
         </button>
       </div>
 

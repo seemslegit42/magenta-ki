@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { NativeFederationService } from '../../../services/native-federation.service';
 import { WindowManagerService } from '../../../services/window-manager.service';
 
 @Component({
   selector: 'app-native-federation-studio',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, TablerIconComponent],
   template: `
     <div class="flex flex-col h-full space-y-6">
       <div class="flex items-center justify-between">
@@ -22,7 +22,7 @@ import { WindowManagerService } from '../../../services/window-manager.service';
       <!-- Add Remote Form -->
       <form [formGroup]="remoteForm" (ngSubmit)="onSubmit()" class="p-4 rounded-xl bg-[#1A1C23] border border-[rgba(245,255,250,0.12)] space-y-4">
         <h3 class="font-display font-semibold text-sm text-[#F5FFFA] flex items-center space-x-2">
-          <mat-icon class="text-xs text-[#E0218A]">add_circle</mat-icon>
+          <app-tabler-icon name="add_circle" size="12" class="text-[#E0218A]" />
           <span>Register New Remote Micro-Frontend</span>
         </h3>
 
@@ -65,7 +65,7 @@ import { WindowManagerService } from '../../../services/window-manager.service';
             [disabled]="remoteForm.invalid"
             class="px-5 py-2 bg-[#E0218A] hover:bg-[#FF2A9D] disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-lg transition-all flex items-center space-x-1.5"
           >
-            <mat-icon class="text-xs">bolt</mat-icon>
+            <app-tabler-icon name="bolt" size="12" />
             <span>Register & Test Remote</span>
           </button>
         </div>
@@ -79,7 +79,7 @@ import { WindowManagerService } from '../../../services/window-manager.service';
           <div class="p-4 rounded-xl bg-[#1A1C23] border border-white/10 flex items-center justify-between">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-lg bg-[#3B0764] flex items-center justify-center text-[#dfb7ff]">
-                <mat-icon>dns</mat-icon>
+                <app-tabler-icon name="dns" size="16" />
               </div>
               <div>
                 <div class="flex items-center space-x-2">
@@ -106,7 +106,7 @@ import { WindowManagerService } from '../../../services/window-manager.service';
                   exposedModule: remote.exposedModule || './Component'
                 })"
               >
-                <mat-icon class="text-xs">launch</mat-icon>
+                <app-tabler-icon name="launch" size="12" />
                 <span>Mount Window</span>
               </button>
             </div>

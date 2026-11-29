@@ -95,7 +95,7 @@ func GetProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	project, err := appwrite.Projects.GetWithOwnership(projectID, user.ID, user.Teams)
+	project, err := appwrite.Projects.GetWithOwnership(projectID, user.ID, user.TeamIDs())
 	if err != nil {
 		if strings.Contains(err.Error(), "forbidden") {
 			http.Error(w, err.Error(), http.StatusForbidden)
@@ -124,7 +124,7 @@ func UpdateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	updated, err := appwrite.Projects.Update(projectID, user.ID, updatePayload, user.Teams)
+	updated, err := appwrite.Projects.Update(projectID, user.ID, updatePayload, user.TeamIDs())
 	if err != nil {
 		if strings.Contains(err.Error(), "forbidden") {
 			http.Error(w, err.Error(), http.StatusForbidden)
@@ -151,7 +151,7 @@ func DeleteProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := appwrite.Projects.Delete(projectID, user.ID, user.Teams); err != nil {
+	if err := appwrite.Projects.Delete(projectID, user.ID, user.TeamIDs()); err != nil {
 		if strings.Contains(err.Error(), "forbidden") {
 			http.Error(w, err.Error(), http.StatusForbidden)
 			return

@@ -1,7 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { AuditCategory, VfsInode, WopiDocument } from '../../../models/webos.models';
 import { AgentFSService } from '../../../services/agentfs.service';
 import { AuditService } from '../../../services/audit.service';
@@ -22,14 +22,14 @@ export interface ManagedFileItem {
 @Component({
   selector: 'app-agentfs-explorer',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, DatePipe],
+  imports: [CommonModule, FormsModule, TablerIconComponent, DatePipe],
   template: `
     <div class="flex flex-col h-full space-y-4 font-['Lexend'] text-[#F5FFFA] p-1">
       <!-- Explorer Header -->
       <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/10 gap-3">
         <div>
           <h2 class="font-['Comfortaa'] text-lg sm:text-xl font-bold text-white flex items-center space-x-2">
-            <mat-icon class="text-[#20B2AA]">folder_open</mat-icon>
+            <app-tabler-icon name="folder_open" size="16" class="text-[#20B2AA]" />
             <span>OS File Explorer & Document Manager</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-0.5">
@@ -42,14 +42,14 @@ export interface ManagedFileItem {
             type="button"
             class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors flex items-center space-x-1 cursor-pointer"
             (click)="openNewFileDialog()">
-            <mat-icon class="text-xs">note_add</mat-icon>
+            <app-tabler-icon name="note_add" size="12" />
             <span>New File</span>
           </button>
           <button
             type="button"
             class="px-3 py-1.5 rounded-lg bg-[#20B2AA] hover:bg-[#3EB991] text-[#00201E] text-xs font-semibold transition-colors flex items-center space-x-1 cursor-pointer shadow-md"
             (click)="createSnapshot()">
-            <mat-icon class="text-xs">camera</mat-icon>
+            <app-tabler-icon name="camera" size="12" />
             <span>CoW Snapshot</span>
           </button>
         </div>
@@ -58,7 +58,7 @@ export interface ManagedFileItem {
       <!-- Search & Filter Bar -->
       <div class="flex items-center justify-between gap-3 bg-[#151922] border border-white/10 rounded-xl p-2.5">
         <div class="relative flex-1">
-          <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A8] text-sm">search</mat-icon>
+          <app-tabler-icon name="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A8]" />
           <input
             type="text"
             [(ngModel)]="searchQuery"
@@ -128,18 +128,12 @@ export interface ManagedFileItem {
                 (click)="selectFile(file)"
                 (keydown.enter)="selectFile(file)">
                 <div class="flex items-center space-x-2.5 overflow-hidden">
-                  <mat-icon class="text-sm shrink-0"
-                    [class.text-[#3EB991]]="file.type === 'document'"
-                    [class.text-[#20B2AA]]="file.type === 'code'"
-                    [class.text-[#E0218A]]="file.type === 'json'"
-                    [class.text-amber-400]="file.type === 'text'">
-                    @switch (file.type) {
-                      @case ('document') { description }
-                      @case ('code') { code }
-                      @case ('json') { data_object }
-                      @default { insert_drive_file }
+                  @switch (file.type) {
+                      @case ('document') { <app-tabler-icon name="description" size="16" class="shrink-0 text-[#3EB991]" /> }
+                      @case ('code') { <app-tabler-icon name="code" size="16" class="shrink-0 text-[#20B2AA]" /> }
+                      @case ('json') { <app-tabler-icon name="data_object" size="16" class="shrink-0 text-[#E0218A]" /> }
+                      @default { <app-tabler-icon name="insert_drive_file" size="16" class="shrink-0 text-amber-400" /> }
                     }
-                  </mat-icon>
                   <div class="overflow-hidden">
                     <p class="font-display text-xs font-semibold text-white truncate">{{ file.name }}</p>
                     <p class="text-[10px] text-[#8C94A8] font-mono capitalize">{{ file.source }} • {{ file.type }}</p>
@@ -178,7 +172,7 @@ export interface ManagedFileItem {
                     type="button"
                     class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors flex items-center space-x-1 cursor-pointer"
                     (click)="downloadFile(file)">
-                    <mat-icon class="text-xs">download</mat-icon>
+                    <app-tabler-icon name="download" size="12" />
                     <span>Download</span>
                   </button>
                   <button
@@ -186,7 +180,7 @@ export interface ManagedFileItem {
                     class="px-3.5 py-1.5 rounded-lg bg-[#20B2AA] hover:bg-[#3EB991] text-[#00201E] text-xs font-bold transition-colors flex items-center space-x-1 shadow-lg cursor-pointer disabled:opacity-50"
                     [disabled]="!isDirty()"
                     (click)="saveFile()">
-                    <mat-icon class="text-xs">save</mat-icon>
+                    <app-tabler-icon name="save" size="12" />
                     <span>Save File</span>
                   </button>
                 </div>
@@ -208,7 +202,7 @@ export interface ManagedFileItem {
             </div>
           } @else {
             <div class="flex flex-col items-center justify-center h-full text-center p-8">
-              <mat-icon class="text-4xl text-[#8C94A8] mb-2">folder_zip</mat-icon>
+              <app-tabler-icon name="folder_zip" size="36" class="text-[#8C94A8] mb-2" />
               <p class="text-sm font-semibold text-white">No file selected</p>
               <p class="text-xs text-[#8C94A8] mt-1">Select a file from the left explorer tree to view, edit, and save its contents.</p>
             </div>
@@ -227,7 +221,7 @@ export interface ManagedFileItem {
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div class="bg-[#151922] border border-white/15 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
             <h3 class="font-display text-base font-bold text-white flex items-center space-x-2">
-              <mat-icon class="text-[#20B2AA]">note_add</mat-icon>
+              <app-tabler-icon name="note_add" size="16" class="text-[#20B2AA]" />
               <span>Create New Document File</span>
             </h3>
             <div class="space-y-3">

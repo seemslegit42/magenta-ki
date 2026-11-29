@@ -1,3 +1,4 @@
+import '@angular/compiler';
 import { join } from 'node:path';
 import { AngularNodeAppEngine, isMainModule } from '@angular/ssr/node';
 import { GoogleGenAI } from '@google/genai';
@@ -955,13 +956,17 @@ app.get('*', serveStatic({ path: join(browserDistFolder, 'index.html') }));
 
 // Fallback to Angular SSR for any unmatched routes
 app.all('*', async (c) => {
-  const angular = getAngularApp();
-  const response = await angular.handle(c.req.raw);
-  if (response) {
-    return new Response(response.body, {
-      status: response.status,
-      headers: response.headers,
-    });
+  try {
+    const angular = getAngularApp();
+    const response = await angular.handle(c.req.raw);
+    if (response) {
+      return new Response(response.body, {
+        status: response.status,
+        headers: response.headers,
+      });
+    }
+  } catch {
+    // Dev sidecar has no Angular SSR manifest; API routes still work.
   }
   return c.notFound();
 });

@@ -70,9 +70,14 @@ export class StatusbarComponent {
     afterNextRender(() => {
       this.updateTime();
       setInterval(() => this.updateTime(), 1000);
-      this.checkBackend();
-      setInterval(() => this.checkBackend(), 15000);
+      void this.probeLoop();
     });
+  }
+
+  private async probeLoop(): Promise<void> {
+    await this.checkBackend();
+    const delay = this.backendApi.isConnected() ? 15000 : 2000;
+    setTimeout(() => void this.probeLoop(), delay);
   }
 
   private async checkBackend(): Promise<void> {

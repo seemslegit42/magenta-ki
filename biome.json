@@ -11,6 +11,7 @@
       "src/**/*.ts",
       "tests/**/*.ts",
       "scripts/**/*.mjs",
+      "scripts/**/*.ts",
       "*.json",
       "!dist",
       "!.angular",

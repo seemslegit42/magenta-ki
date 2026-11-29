@@ -5,9 +5,32 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/appwrite/sdk-for-go/id"
+	"github.com/appwrite/sdk-for-go/v7/id"
+	"github.com/appwrite/sdk-for-go/v7/models"
 	"go-appwrite/main/internal/appwrite"
 )
+
+func sdkModelToMap(decode func(interface{}) error, fallback map[string]interface{}) map[string]interface{} {
+	out := map[string]interface{}{}
+	if err := decode(&out); err == nil && len(out) > 0 {
+		return out
+	}
+	return fallback
+}
+
+func messageToMap(msg *models.Message) map[string]interface{} {
+	if msg == nil {
+		return map[string]interface{}{}
+	}
+	return sdkModelToMap(msg.Decode, map[string]interface{}{
+		"$id":            msg.Id,
+		"$createdAt":     msg.CreatedAt,
+		"$updatedAt":     msg.UpdatedAt,
+		"providerType":   msg.ProviderType,
+		"status":         msg.Status,
+		"deliveredTotal": msg.DeliveredTotal,
+	})
+}
 
 // MessagingManager provides centralized wrapper functions for all Appwrite Messaging operations.
 // Direct invocation of the SDK outside this wrapper is strictly prohibited by architecture rules.
@@ -39,7 +62,7 @@ func (m *MessagingManager) SendEmail(subject, content string, users, topics, tar
 		return nil, fmt.Errorf("messaging: failed to send email: %w", err)
 	}
 
-	return msg.ToMap(), nil
+	return messageToMap(msg), nil
 }
 
 // SendPush dispatches push notifications to mobile or web clients
@@ -55,8 +78,8 @@ func (m *MessagingManager) SendPush(title, body string, users, topics, targets [
 
 	msg, err := msgService.CreatePush(
 		messageID,
-		title,
-		body,
+		msgService.WithCreatePushTitle(title),
+		msgService.WithCreatePushBody(body),
 		msgService.WithCreatePushTopics(topics),
 		msgService.WithCreatePushUsers(users),
 		msgService.WithCreatePushTargets(targets),
@@ -66,7 +89,7 @@ func (m *MessagingManager) SendPush(title, body string, users, topics, targets [
 		return nil, fmt.Errorf("messaging: failed to send push notification: %w", err)
 	}
 
-	return msg.ToMap(), nil
+	return messageToMap(msg), nil
 }
 
 // SendSMS dispatches text messages or verification codes
@@ -90,7 +113,7 @@ func (m *MessagingManager) SendSMS(content string, users, topics, targets []stri
 		return nil, fmt.Errorf("messaging: failed to send SMS: %w", err)
 	}
 
-	return msg.ToMap(), nil
+	return messageToMap(msg), nil
 }
 
 // SubscribeTopic subscribes a specific target to a broadcast topic
@@ -105,7 +128,14 @@ func (m *MessagingManager) SubscribeTopic(topicID, subscriberID, targetID string
 		return nil, fmt.Errorf("messaging: failed to subscribe to topic: %w", err)
 	}
 
-	return sub.ToMap(), nil
+	return sdkModelToMap(sub.Decode, map[string]interface{}{
+		"$id":          sub.Id,
+		"$createdAt":   sub.CreatedAt,
+		"$updatedAt":   sub.UpdatedAt,
+		"targetId":     sub.TargetId,
+		"topicId":      sub.TopicId,
+		"providerType": sub.ProviderType,
+	}), nil
 }
 
 // UnsubscribeTopic removes a subscriber from a broadcast topic

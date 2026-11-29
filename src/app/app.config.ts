@@ -28,11 +28,11 @@ export const appConfig: ApplicationConfig = {
     // Initialize federation on app startup
     provideAppInitializer(async (): Promise<unknown> => {
       const federationService = inject(NativeFederationService);
+      const bunSSR = inject(BunFederationSSRService);
       await federationService.refreshManifest();
       // Initialize Bun SSR if on server (but not during prerendering)
       if (typeof window === 'undefined' && typeof document === 'undefined') {
         try {
-          const bunSSR = inject(BunFederationSSRService);
           await bunSSR.initialize({
             remotes: [
               {

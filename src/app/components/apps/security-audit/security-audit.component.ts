@@ -1,4 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
+import { TablerIconComponent } from '../../common/tabler-icon.component';
 import { Component, computed, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuditCategory, AuditSeverity, UserRole } from '../../../models/webos.models';
@@ -9,14 +10,14 @@ import { NotificationService } from '../../../services/notification.service';
 @Component({
   selector: 'app-security-audit',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule],
+  imports: [CommonModule, DatePipe, FormsModule, TablerIconComponent],
   template: `
     <div class="space-y-6">
       <!-- Header -->
       <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-white/10 pb-4 gap-4">
         <div>
           <h2 class="font-display text-xl font-bold text-white flex items-center space-x-2">
-            <span class="material-icons text-[#E0218A]">verified_user</span>
+            <app-tabler-icon name="verified_user" size="16" class="text-[#E0218A]" />
             <span>Security Governance & Audit Trail</span>
           </h2>
           <p class="text-xs text-[#8C94A8] mt-1">
@@ -28,19 +29,19 @@ import { NotificationService } from '../../../services/notification.service';
           <button
             class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-colors flex items-center space-x-1"
             (click)="exportJson()">
-            <span class="material-icons text-xs text-[#20B2AA]">download</span>
+            <app-tabler-icon name="download" size="12" class="text-[#20B2AA]" />
             <span>Export JSON</span>
           </button>
           <button
             class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs border border-white/10 transition-colors flex items-center space-x-1"
             (click)="exportCsv()">
-            <span class="material-icons text-xs text-[#3EB991]">table_view</span>
+            <app-tabler-icon name="table_view" size="12" class="text-[#3EB991]" />
             <span>Export CSV</span>
           </button>
           <button
             class="px-3 py-1.5 rounded-lg bg-[#E0218A] hover:bg-[#FF2A9D] text-white text-xs font-semibold transition-colors flex items-center space-x-1 shadow-lg"
             (click)="simulateSecurityEvent()">
-            <span class="material-icons text-xs">notification_important</span>
+            <app-tabler-icon name="notification_important" size="12" />
             <span>Simulate SecEvent</span>
           </button>
         </div>
@@ -54,7 +55,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#8C94A8]]="activeTab() !== 'audit'"
           (click)="activeTab.set('audit')">
           <div class="flex items-center space-x-2">
-            <span class="material-icons text-sm">receipt_long</span>
+            <app-tabler-icon name="receipt_long" size="16" />
             <span>Audit Trail Ledger ({{ auditService.totalCount() }})</span>
           </div>
           @if (activeTab() === 'audit') {
@@ -68,7 +69,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#8C94A8]]="activeTab() !== 'rbac'"
           (click)="activeTab.set('rbac')">
           <div class="flex items-center space-x-2">
-            <span class="material-icons text-sm">admin_panel_settings</span>
+            <app-tabler-icon name="admin_panel_settings" size="16" />
             <span>Security Policies & Access Scopes</span>
           </div>
           @if (activeTab() === 'rbac') {
@@ -82,7 +83,7 @@ import { NotificationService } from '../../../services/notification.service';
           [class.text-[#8C94A8]]="activeTab() !== 'compliance'"
           (click)="activeTab.set('compliance')">
           <div class="flex items-center space-x-2">
-            <span class="material-icons text-sm">health_and_safety</span>
+            <app-tabler-icon name="health_and_safety" size="16" />
             <span>Compliance & Tamper Proofing</span>
           </div>
           @if (activeTab() === 'compliance') {
@@ -98,7 +99,7 @@ import { NotificationService } from '../../../services/notification.service';
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#151922] p-3 rounded-xl border border-white/10">
             <!-- Search -->
             <div class="flex items-center space-x-2 bg-[#0E1015] px-3 py-1.5 rounded-lg border border-white/10 md:col-span-2">
-              <span class="material-icons text-xs text-[#8C94A8]">search</span>
+              <app-tabler-icon name="search" size="12" class="text-[#8C94A8]" />
               <input
                 type="text"
                 class="bg-transparent border-none text-xs text-white focus:outline-none w-full"
@@ -180,7 +181,7 @@ import { NotificationService } from '../../../services/notification.service';
                   @if (filteredLogs().length === 0) {
                     <tr>
                       <td colspan="7" class="py-8 text-center text-[#8C94A8]">
-                        <span class="material-icons text-3xl mb-1 text-[#8C94A8]">search_off</span>
+                        <app-tabler-icon name="search_off" size="32" class="mb-1 text-[#8C94A8]" />
                         <p>No audit trail logs match the specified search or filter criteria.</p>
                       </td>
                     </tr>
@@ -200,7 +201,7 @@ import { NotificationService } from '../../../services/notification.service';
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-2.5">
                 <div class="w-8 h-8 rounded-lg bg-[#20B2AA]/20 flex items-center justify-center text-[#20B2AA]">
-                  <span class="material-icons text-base">cloud_sync</span>
+                  <app-tabler-icon name="cloud_sync" size="18" />
                 </div>
                 <div>
                   <h3 class="font-display text-sm font-semibold text-white">Offsite Identity & Security Architecture</h3>
@@ -268,20 +269,20 @@ import { NotificationService } from '../../../services/notification.service';
                         <div class="text-[10px] text-[#8C94A8]">{{ perm.desc }}</div>
                       </td>
                       <td class="py-2 px-4 text-center">
-                        <span class="material-icons text-sm text-[#3EB991]">check_circle</span>
+                        <app-tabler-icon name="check_circle" size="16" class="text-[#3EB991]" />
                       </td>
                       <td class="py-2 px-4 text-center">
                         @if (perm.creator) {
-                          <span class="material-icons text-sm text-[#3EB991]">check_circle</span>
+                          <app-tabler-icon name="check_circle" size="16" class="text-[#3EB991]" />
                         } @else {
-                          <span class="material-icons text-sm text-[#8C94A8]/40">cancel</span>
+                          <app-tabler-icon name="cancel" size="16" class="text-[#8C94A8]/40" />
                         }
                       </td>
                       <td class="py-2 px-4 text-center">
                         @if (perm.user) {
-                          <span class="material-icons text-sm text-[#3EB991]">check_circle</span>
+                          <app-tabler-icon name="check_circle" size="16" class="text-[#3EB991]" />
                         } @else {
-                          <span class="material-icons text-sm text-[#8C94A8]/40">cancel</span>
+                          <app-tabler-icon name="cancel" size="16" class="text-[#8C94A8]/40" />
                         }
                       </td>
                     </tr>
@@ -298,7 +299,7 @@ import { NotificationService } from '../../../services/notification.service';
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-[#151922] p-5 rounded-xl border border-white/10 space-y-3">
             <div class="w-10 h-10 rounded-xl bg-[#3EB991]/20 flex items-center justify-center text-[#3EB991]">
-              <span class="material-icons">fingerprint</span>
+              <app-tabler-icon name="fingerprint" size="16" />
             </div>
             <h4 class="font-display text-sm font-semibold text-white">Cryptographic Verification</h4>
             <p class="text-xs text-[#8C94A8] leading-relaxed">
@@ -311,7 +312,7 @@ import { NotificationService } from '../../../services/notification.service';
 
           <div class="bg-[#151922] p-5 rounded-xl border border-white/10 space-y-3">
             <div class="w-10 h-10 rounded-xl bg-[#20B2AA]/20 flex items-center justify-center text-[#20B2AA]">
-              <span class="material-icons">storage</span>
+              <app-tabler-icon name="storage" size="16" />
             </div>
             <h4 class="font-display text-sm font-semibold text-white">WASM OPFS Sandboxing</h4>
             <p class="text-xs text-[#8C94A8] leading-relaxed">
@@ -324,7 +325,7 @@ import { NotificationService } from '../../../services/notification.service';
 
           <div class="bg-[#151922] p-5 rounded-xl border border-white/10 space-y-3">
             <div class="w-10 h-10 rounded-xl bg-[#E0218A]/20 flex items-center justify-center text-[#FF2A9D]">
-              <span class="material-icons">shield</span>
+              <app-tabler-icon name="shield" size="16" />
             </div>
             <h4 class="font-display text-sm font-semibold text-white">Multi-Tenant Blast Radius</h4>
             <p class="text-xs text-[#8C94A8] leading-relaxed">

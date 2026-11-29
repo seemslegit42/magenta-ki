@@ -11,7 +11,7 @@ Angular v22 standalone-component desktop shell + Node.js/Express SSR gateway (`s
 | Purpose | Command | Notes |
 |---|---|---|
 | Install deps | `npm install` (or `bun install`) | Lockfile: `bun.lock` |
-| Dev server | `npm run dev` / `npm run start` | `cross-env PORT=3000 ng serve`, Angular dev server |
+| Dev server | `bun run dev` / `bun run start` | One command: Go API + Hono + Angular. Prints `[dev] ready <url>`. |
 | All tests | `bun test` | Vitest, `bunfig.toml` sets `root = "tests"` |
 | Unit only | `bun test tests/unit` | `bun:test` + jsdom; `tests/setup.ts` boots Angular TestBed |
 | Integration only | `bun test tests/integration` | |
@@ -22,7 +22,7 @@ Angular v22 standalone-component desktop shell + Node.js/Express SSR gateway (`s
 | Lint (ESLint) | `npm run lint` | `ng lint` via angular-eslint |
 | Lint/format (Biome) | `bun run lint:biome` | Biome on a curated file list (see `package.json`) |
 | Format | `bun run format` | `biome format --write .` (2-space, single quotes, semicolons, line width 110) |
-| SSR serve | `bun run serve:ssr:app` | `bun run --bun dist/app/server/server.mjs` |
+| SSR serve | `bun run build` then `bun run serve:ssr:app` | Same stack, Angular from `dist/` (`scripts/dev.ts --ssr`) |
 
 **Command order that matters:** `lint -> typecheck -> test` (mirrors GitLab CI `quality` → `test` stages). Run `bun run build` only after tests pass.
 

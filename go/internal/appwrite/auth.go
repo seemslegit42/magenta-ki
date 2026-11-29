@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/appwrite/sdk-for-go/appwrite"
+	aw "github.com/appwrite/sdk-for-go/v7/appwrite"
+	"github.com/appwrite/sdk-for-go/v7/client"
 )
 
 // VerifiedIdentity is the clean domain model returned by the Appwrite wrapper.
@@ -18,12 +19,16 @@ type VerifiedIdentity struct {
 
 // newJWTClient creates a stateless, per-request Appwrite client bound ONLY to the caller's JWT.
 // Never attaches APPWRITE_API_KEY.
-func newJWTClient(jwt string) *appwrite.Client {
-	c := appwrite.NewClient()
-	c.SetEndpoint(os.Getenv("APPWRITE_ENDPOINT"))
-	c.SetProject(os.Getenv("APPWRITE_PROJECT_ID"))
-	c.SetJWT(jwt)
-	return c
+func newJWTClient(jwt string) client.Client {
+	endpoint := os.Getenv("APPWRITE_ENDPOINT")
+	if endpoint == "" {
+		endpoint = "https://cloud.appwrite.io/v1"
+	}
+	return aw.NewClient(
+		aw.WithEndpoint(endpoint),
+		aw.WithProject(os.Getenv("APPWRITE_PROJECT_ID")),
+		aw.WithJWT(jwt),
+	)
 }
 
 // VerifyJWTAndMemberships validates the JWT with Appwrite and loads confirmed team roles.
@@ -34,7 +39,7 @@ func VerifyJWTAndMemberships(jwt string) (*VerifiedIdentity, error) {
 
 	// 1. Authoritatively verify the JWT against Appwrite Account API
 	jwtClient := newJWTClient(jwt)
-	acc := appwrite.NewAccount(jwtClient)
+	acc := aw.NewAccount(jwtClient)
 
 	user, err := acc.Get()
 	if err != nil {
@@ -45,7 +50,7 @@ func VerifyJWTAndMemberships(jwt string) (*VerifiedIdentity, error) {
 	}
 
 	// 2. Load confirmed team memberships via the singleton admin Users service
-	usersSvc := appwrite.NewUsers(GetClient())
+	usersSvc := aw.NewUsers(GetClient())
 	memberships, err := usersSvc.ListMemberships(user.Id)
 	if err != nil {
 		return nil, fmt.Errorf("auth: failed to load team memberships for %s: %w", user.Id, err)

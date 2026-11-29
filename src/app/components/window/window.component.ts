@@ -1,4 +1,5 @@
 import { Component, computed, Input, inject, signal } from '@angular/core';
+import { TablerIconComponent } from '../common/tabler-icon.component';
 import { ProcessDescriptor, WindowBounds } from '../../models/webos.models';
 import { WindowManagerService } from '../../services/window-manager.service';
 import { AgentFsExplorerComponent } from '../apps/agentfs-explorer/agentfs-explorer.component';
@@ -21,8 +22,7 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
 @Component({
   selector: 'app-window',
   standalone: true,
-  imports: [
-    AgentFsExplorerComponent,
+  imports: [AgentFsExplorerComponent,
     AppStoreComponent,
     WopiOfficeComponent,
     GatewayConsoleComponent,
@@ -37,8 +37,7 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
     CicdPipelineComponent,
     ProjectsManagerComponent,
     UatPortalComponent,
-    FeedbackHubComponent,
-  ],
+    FeedbackHubComponent, TablerIconComponent],
   template: `
     <div
       class="syncopated-window absolute flex flex-col overflow-hidden transition-all duration-200 bg-[#10131A]/98 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl"
@@ -121,9 +120,7 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
       <!-- Live Pull-Down-to-Dismiss Visual Indicator -->
       @if (pullDistance() > 40) {
         <div class="absolute top-14 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full bg-[#151922]/95 border border-[#E0218A]/50 text-white shadow-2xl flex items-center space-x-2 pointer-events-none transition-all">
-          <span class="material-icons text-sm text-[#FF2A9D] animate-bounce">
-            {{ pullDistance() > 95 ? 'close' : 'south' }}
-          </span>
+          <app-tabler-icon [name]="pullDistance() > 95 ? 'close' : 'south'" size="16" class="text-[#FF2A9D] animate-bounce" />
           <span class="text-[11px] font-display font-medium">
             {{ pullDistance() > 95 ? 'Release to close' : 'Pull down to dismiss' }}
           </span>
@@ -206,7 +203,7 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
               class="w-8 h-8 rounded-lg bg-white/5 active:bg-white/20 flex items-center justify-center text-[#8C94A8] active:text-white transition-colors"
               (click)="onPrevWindow($event)"
               title="Previous Open Window">
-              <span class="material-icons text-base">chevron_left</span>
+              <app-tabler-icon name="chevron_left" size="18" />
             </button>
             <span class="text-[10px] font-mono text-[#8C94A8] px-1.5 py-0.5 rounded bg-white/5 border border-white/5">
               {{ windowPosition().current }}/{{ windowPosition().total }}
@@ -215,7 +212,7 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
               class="w-8 h-8 rounded-lg bg-white/5 active:bg-white/20 flex items-center justify-center text-[#8C94A8] active:text-white transition-colors"
               (click)="onNextWindow($event)"
               title="Next Open Window">
-              <span class="material-icons text-base">chevron_right</span>
+              <app-tabler-icon name="chevron_right" size="18" />
             </button>
           </div>
 
@@ -233,19 +230,19 @@ import { WopiOfficeComponent } from '../apps/wopi-office/wopi-office.component';
               class="w-8 h-8 rounded-lg bg-white/5 active:bg-white/20 flex items-center justify-center text-[#8C94A8] active:text-white transition-colors"
               (click)="onMinimize()"
               title="Minimize to Dock">
-              <span class="material-icons text-base">keyboard_arrow_down</span>
+              <app-tabler-icon name="keyboard_arrow_down" size="18" />
             </button>
             <button 
               class="w-8 h-8 rounded-lg bg-white/5 active:bg-white/20 flex items-center justify-center text-[#8C94A8] active:text-white transition-colors"
               (click)="onMaximize()"
               title="Toggle Window Size">
-              <span class="material-icons text-base">{{ bounds.isMaximized ? 'fullscreen_exit' : 'fullscreen' }}</span>
+              <app-tabler-icon [name]="bounds.isMaximized ? 'fullscreen_exit' : 'fullscreen'" size="18" />
             </button>
             <button 
               class="w-8 h-8 rounded-lg bg-[#FF4D6D]/15 active:bg-[#FF4D6D]/35 flex items-center justify-center text-[#FF4D6D] transition-colors"
               (click)="onClose()"
               title="Close Application">
-              <span class="material-icons text-base">close</span>
+              <app-tabler-icon name="close" size="18" />
             </button>
           </div>
         </div>

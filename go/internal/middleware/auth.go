@@ -38,6 +38,18 @@ type User struct {
 	TeamRoles map[string][]string // teamID -> []role
 }
 
+// TeamIDs returns confirmed team membership IDs for ownership checks.
+func (u *User) TeamIDs() []string {
+	if u == nil || len(u.TeamRoles) == 0 {
+		return nil
+	}
+	ids := make([]string, 0, len(u.TeamRoles))
+	for teamID := range u.TeamRoles {
+		ids = append(ids, teamID)
+	}
+	return ids
+}
+
 // HasTeam checks confirmed membership in a specific team (no cross-team admin bypass).
 func (u *User) HasTeam(teamID string) bool {
 	if u == nil || teamID == "" {

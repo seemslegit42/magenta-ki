@@ -5,16 +5,17 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/appwrite/sdk-for-go/appwrite"
-	"github.com/appwrite/sdk-for-go/id"
-	"github.com/appwrite/sdk-for-go/query"
+	"github.com/appwrite/sdk-for-go/v7/id"
+	"github.com/appwrite/sdk-for-go/v7/models"
+	"github.com/appwrite/sdk-for-go/v7/query"
+	"github.com/appwrite/sdk-for-go/v7/tablesdb"
 )
 
 // Table wraps an Appwrite collection/table and provides authoritative access patterns,
 // strict ownership enforcement, payload sanitization, and immutability guarantees.
 type Table struct {
 	ID string
-	db *appwrite.TablesDB
+	db *tablesdb.TablesDB
 }
 
 // NewTable returns an initialized Table accessor bound to the centralized TablesDB singleton.
@@ -43,6 +44,29 @@ func sanitizePayload(data map[string]interface{}) map[string]interface{} {
 	return sanitized
 }
 
+func rowToMap(row models.Row) map[string]interface{} {
+	out := map[string]interface{}{}
+	if err := row.Decode(&out); err == nil && len(out) > 0 {
+		return out
+	}
+	return map[string]interface{}{
+		"$id":          row.Id,
+		"$sequence":    row.Sequence,
+		"$tableId":     row.TableId,
+		"$databaseId":  row.DatabaseId,
+		"$createdAt":   row.CreatedAt,
+		"$updatedAt":   row.UpdatedAt,
+		"$permissions": row.Permissions,
+	}
+}
+
+func rowPtrToMap(row *models.Row) map[string]interface{} {
+	if row == nil {
+		return map[string]interface{}{}
+	}
+	return rowToMap(*row)
+}
+
 // Create inserts a row with sanitized payload, rejecting system fields ($id, $createdAt, $updatedAt).
 func (c *Table) Create(data map[string]interface{}) (map[string]interface{}, error) {
 	cleanData := sanitizePayload(data)
@@ -59,7 +83,7 @@ func (c *Table) Create(data map[string]interface{}) (map[string]interface{}, err
 	if err != nil {
 		return nil, fmt.Errorf("appwrite: failed to create row in table %s: %w", c.ID, err)
 	}
-	return doc.ToMap(), nil
+	return rowPtrToMap(doc), nil
 }
 
 // CreateWithPermissions inserts a row with explicit row-level permissions (e.g. role.Team, role.User).
@@ -79,7 +103,7 @@ func (c *Table) CreateWithPermissions(data map[string]interface{}, permissions [
 	if err != nil {
 		return nil, fmt.Errorf("appwrite: failed to create row with permissions in table %s: %w", c.ID, err)
 	}
-	return doc.ToMap(), nil
+	return rowPtrToMap(doc), nil
 }
 
 // Get retrieves a single row by ID and returns its structured map.
@@ -92,7 +116,7 @@ func (c *Table) Get(rowID string) (map[string]interface{}, error) {
 	if err != nil {
 		return nil, fmt.Errorf("appwrite: failed to get row %s from table %s: %w", rowID, c.ID, err)
 	}
-	return doc.ToMap(), nil
+	return rowPtrToMap(doc), nil
 }
 
 // GetUserOwned retrieves a row and strictly verifies that createdBy matches the authenticated user ID.
@@ -143,7 +167,7 @@ func (c *Table) ListByOwner(userID string) ([]map[string]interface{}, error) {
 
 	docs := make([]map[string]interface{}, len(result.Rows))
 	for i, doc := range result.Rows {
-		docs[i] = doc.ToMap()
+		docs[i] = rowToMap(doc)
 	}
 	return docs, nil
 }
@@ -168,7 +192,7 @@ func (c *Table) ListByTeam(teamID string) ([]map[string]interface{}, error) {
 
 	docs := make([]map[string]interface{}, len(result.Rows))
 	for i, doc := range result.Rows {
-		docs[i] = doc.ToMap()
+		docs[i] = rowToMap(doc)
 	}
 	return docs, nil
 }
@@ -186,7 +210,7 @@ func (c *Table) ListWithQueries(queries []string) ([]map[string]interface{}, int
 
 	docs := make([]map[string]interface{}, len(result.Rows))
 	for i, doc := range result.Rows {
-		docs[i] = doc.ToMap()
+		docs[i] = rowToMap(doc)
 	}
 	return docs, result.Total, nil
 }
@@ -201,11 +225,11 @@ func (c *Table) Update(rowID string, data map[string]interface{}) (map[string]in
 	delete(cleanData, "createdBy")
 	delete(cleanData, "teamId")
 
-	doc, err := c.db.UpdateRow(DatabaseID, c.ID, rowID, cleanData)
+	doc, err := c.db.UpdateRow(DatabaseID, c.ID, rowID, c.db.WithUpdateRowData(cleanData))
 	if err != nil {
 		return nil, fmt.Errorf("appwrite: failed to update row %s in table %s: %w", rowID, c.ID, err)
 	}
-	return doc.ToMap(), nil
+	return rowPtrToMap(doc), nil
 }
 
 // UpdateUserOwned verifies ownership before updating and preserves immutable fields.

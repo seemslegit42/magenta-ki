@@ -40,23 +40,34 @@ export interface XiFloorResponse {
 export class AppwriteBackendApiService {
   private readonly baseUrl = ''; // Proxied via Vite/Express to Go backend /api/*
 
-  public readonly isConnected = signal<boolean>(true);
-  public readonly backendLatencyMs = signal<number>(8);
+  public readonly isConnected = signal<boolean>(false);
+  public readonly backendLatencyMs = signal<number>(0);
   public readonly lastError = signal<string | null>(null);
 
   /**
    * Health check on the Go gateway service
    */
   public async getHealth(): Promise<{ status: string; service: string; engine: string }> {
-    try {
-      const res = await fetch(`${this.baseUrl}/health`);
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      return await res.json();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Unknown error';
-      this.lastError.set(msg);
-      throw err;
+    const paths = [`${this.baseUrl}/health`, `${this.baseUrl}/api/health`];
+    let lastErr: unknown;
+    for (const path of paths) {
+      try {
+        const res = await fetch(path);
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const data = (await res.json()) as { status?: string; service?: string; engine?: string };
+        this.lastError.set(null);
+        return {
+          status: data.status ?? 'ok',
+          service: data.service ?? 'gateway',
+          engine: data.engine ?? 'unknown',
+        };
+      } catch (err: unknown) {
+        lastErr = err;
+      }
     }
+    const msg = lastErr instanceof Error ? lastErr.message : 'Unknown error';
+    this.lastError.set(msg);
+    throw lastErr instanceof Error ? lastErr : new Error(msg);
   }
 
   /**
