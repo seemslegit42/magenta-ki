@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AuditCategory, AuditSeverity, UserRole } from '../../../models/webos.models';
 import { AuditService } from '../../../services/audit.service';
 import { AuthRbacService } from '../../../services/auth-rbac.service';
+import { AtmosphereService } from '../../../services/atmosphere.service';
 import { NotificationService } from '../../../services/notification.service';
 
 @Component({
@@ -168,6 +169,26 @@ import { NotificationService } from '../../../services/notification.service';
         <!-- 3. Cadence Settings -->
         <div class="bg-[#151922] border border-white/10 rounded-xl p-5 space-y-4">
           <h3 class="font-display text-sm font-semibold text-white">Syncopated Rhythm Cadence</h3>
+
+          <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
+            <div>
+              <p class="font-display text-xs font-semibold text-white">Digital Rain</p>
+              <p class="text-[10px] text-[#8C94A8]">Subtle matrix fall across the desktop wallpaper</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              class="relative w-11 h-6 rounded-full shrink-0 transition-colors focus:outline-none"
+              [class.bg-[#3EB991]]="atmosphere.rainEnabled()"
+              [class.bg-white/15]="!atmosphere.rainEnabled()"
+              [attr.aria-checked]="atmosphere.rainEnabled()"
+              aria-label="Digital rain"
+              (click)="toggleDigitalRain()">
+              <span
+                class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"
+                [class.translate-x-5]="atmosphere.rainEnabled()"></span>
+            </button>
+          </div>
           
           <div class="space-y-2">
             <label for="tempo-beat-select" class="text-xs text-[#8C94A8] block">Tempo Beat Timing</label>
@@ -224,9 +245,21 @@ export class SettingsComponent {
   @Input({ required: true }) pid!: string;
 
   protected notificationService = inject(NotificationService);
+  protected atmosphere = inject(AtmosphereService);
   protected authRbac = inject(AuthRbacService);
   protected auditService = inject(AuditService);
   protected activeRole: UserRole = this.authRbac.currentRole();
+
+  public toggleDigitalRain(): void {
+    this.atmosphere.toggleRain();
+    const enabled = this.atmosphere.rainEnabled();
+    this.auditService.logEvent({
+      action: 'DESKTOP_ATMOSPHERE_CHANGED',
+      category: AuditCategory.SYSTEM,
+      severity: AuditSeverity.INFO,
+      details: `Digital rain ${enabled ? 'enabled' : 'disabled'}.`,
+    });
+  }
 
   public toggleDesktopToasts(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;

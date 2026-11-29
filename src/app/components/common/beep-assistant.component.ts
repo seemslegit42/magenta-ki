@@ -7,7 +7,7 @@ import { TablerIconComponent } from './tabler-icon.component';
   standalone: true,
   imports: [CommonModule, TablerIconComponent],
   template: `
-    <div class="fixed bottom-16 right-4 z-[9998] flex flex-col items-end pointer-events-auto">
+    <div class="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:bottom-16 right-3 sm:right-4 z-[9998] flex flex-col items-end pointer-events-auto">
       @if (isOpen()) {
         <div class="w-80 rounded-2xl bg-[#14161C]/95 backdrop-blur-2xl border border-[#E0218A]/40 p-4 shadow-2xl mb-3 text-[#F5FFFA] font-['Lexend'] animate-in fade-in slide-in-from-bottom-3 duration-200">
           <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-3">

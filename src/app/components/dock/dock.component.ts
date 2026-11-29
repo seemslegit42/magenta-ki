@@ -8,7 +8,7 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
   standalone: true,
   imports: [CommonModule, TablerIconComponent],
   template: `
-    <nav aria-label="Application Dock" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#14161C]/85 backdrop-blur-2xl border border-[rgba(245,255,250,0.18)] p-2 rounded-2xl shadow-2xl flex items-center space-x-3 z-50 overflow-visible">
+    <nav aria-label="Application Dock" class="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 bg-[#14161C]/85 backdrop-blur-2xl border border-[rgba(245,255,250,0.18)] p-1.5 sm:p-2 rounded-2xl shadow-2xl flex items-center space-x-2 sm:space-x-3 z-50 overflow-visible">
       <!-- App Launcher Button -->
       <button
         type="button"

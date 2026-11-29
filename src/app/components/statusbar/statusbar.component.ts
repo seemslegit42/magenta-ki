@@ -9,27 +9,27 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
   standalone: true,
   imports: [CommonModule, TablerIconComponent],
   template: `
-    <header class="h-12 bg-[#08090C]/95 backdrop-blur-2xl border-b border-[rgba(245,255,250,0.18)] px-4 flex items-center justify-between select-none z-50 shadow-lg">
+    <header class="h-12 min-h-12 bg-[#08090C]/95 backdrop-blur-2xl border-b border-[rgba(245,255,250,0.18)] px-2 sm:px-4 flex items-center justify-between gap-3 select-none z-50 shadow-lg flex-nowrap">
       <!-- Left: OS Branding & Active Menu -->
-      <div class="flex items-center space-x-4">
-        <div class="flex items-center space-x-2">
+      <div class="flex items-center min-w-0 gap-3 sm:gap-4">
+        <div class="flex items-center gap-2 shrink-0">
           <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#6A0DAD] to-[#E0218A] flex items-center justify-center text-white shadow-lg shadow-[#E0218A]/30 ring-1 ring-white/20">
             <app-tabler-icon name="hexagon" size="16" class="drop-shadow-[0_0_4px_rgba(255,255,255,0.6)]" />
           </div>
-          <span class="font-display font-bold text-sm text-[#F5FFFA] tracking-[0.2em]">Λ Ξ V <span class="text-[#E0218A] drop-shadow-[0_0_6px_rgba(224,33,138,0.5)]">O S</span></span>
+          <span class="lxvos-mark lxvos-mark--chrome text-[#F5FFFA]">Λ&nbsp;Ξ&nbsp;V&nbsp;<span class="text-[#E0218A] drop-shadow-[0_0_6px_rgba(224,33,138,0.5)]">O&nbsp;S</span></span>
         </div>
 
-        <nav aria-label="System Menu" class="hidden md:flex items-center space-x-1.5 text-xs text-[#8C94A8]">
-          <button type="button" class="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#3EB991] cursor-pointer transition-all focus:outline-none flex items-center space-x-1.5 border border-transparent hover:border-[#3EB991]/30 shadow-sm" (click)="openLauncher()">
+        <nav aria-label="System Menu" class="flex items-center gap-1 text-xs text-[#8C94A8] shrink-0">
+          <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#3EB991] cursor-pointer transition-all focus:outline-none flex items-center space-x-1.5 border border-transparent hover:border-[#3EB991]/30 shadow-sm whitespace-nowrap" (click)="openLauncher()">
             <app-tabler-icon name="apps" size="16" class="text-[#3EB991] drop-shadow-[0_0_6px_rgba(62,185,145,0.4)]" />
             <span class="font-medium text-[#F5FFFA]">Applications</span>
           </button>
-          <button type="button" class="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#20B2AA] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#20B2AA]/30 font-medium text-[#F5FFFA] shadow-sm" (click)="openStore()">App Store</button>
-          <button type="button" class="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#3EB991] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#3EB991]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5" (click)="openUatPortal()">
+          <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#20B2AA] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#20B2AA]/30 font-medium text-[#F5FFFA] shadow-sm whitespace-nowrap" (click)="openStore()">App Store</button>
+          <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#3EB991] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#3EB991]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5 whitespace-nowrap" (click)="openUatPortal()">
             <app-tabler-icon name="clipboard-check" size="15" class="text-[#3EB991]" />
             <span>Business UAT</span>
           </button>
-          <button type="button" class="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#20B2AA] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#20B2AA]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5" (click)="openFeedbackHub()">
+          <button type="button" class="px-2 py-1.5 rounded-xl hover:bg-white/10 hover:text-[#20B2AA] cursor-pointer transition-all focus:outline-none border border-transparent hover:border-[#20B2AA]/30 font-medium text-[#F5FFFA] shadow-sm flex items-center space-x-1.5 whitespace-nowrap" (click)="openFeedbackHub()">
             <app-tabler-icon name="message-report" size="15" class="text-[#20B2AA]" />
             <span>Feedback</span>
           </button>
@@ -37,11 +37,11 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
       </div>
 
       <!-- Right: System Status & Clock -->
-      <div class="flex items-center space-x-4 text-xs text-[#8C94A8]">
+      <div class="flex items-center gap-2 sm:gap-4 text-xs text-[#8C94A8] shrink-0">
         <button
           type="button"
           (click)="openDatabaseStudio()"
-          class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full border transition-all text-[11px] font-mono cursor-pointer hover:bg-white/10"
+          class="flex items-center space-x-1.5 px-2 sm:px-2.5 py-1 rounded-full border transition-all text-[11px] font-mono cursor-pointer hover:bg-white/10 touch-manipulation"
           [class.bg-[#3EB991]/15]="backendApi.isConnected()"
           [class.border-[#3EB991]/40]="backendApi.isConnected()"
           [class.text-[#3EB991]]="backendApi.isConnected()"
@@ -53,7 +53,7 @@ import { TablerIconComponent } from '../common/tabler-icon.component';
           <span>Gateway {{ backendApi.isConnected() ? 'Live (' + backendApi.backendLatencyMs() + 'ms)' : 'Offline' }}</span>
         </button>
 
-        <div class="flex items-center space-x-1.5 text-[#F5FFFA] font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10">
+        <div class="flex items-center space-x-1.5 text-[#F5FFFA] font-mono px-2 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10">
           <app-tabler-icon name="clock" size="16" class="text-[#20B2AA] drop-shadow-[0_0_6px_rgba(32,178,170,0.5)]" />
           <span class="font-semibold">{{ currentTime() }}</span>
         </div>

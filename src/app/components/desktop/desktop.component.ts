@@ -120,9 +120,9 @@ import { WindowComponent } from '../window/window.component';
 
       <!-- Brand copy lives in the wallpaper, behind windows -->
       <div class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
-        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center opacity-[0.12]">
-          <div class="font-display font-bold text-[72px] leading-none tracking-[0.18em] text-[#F5FFFA]">Λ Ξ V O S</div>
-          <div class="font-body font-light text-[18px] tracking-[0.42em] text-[#F5FFFA] uppercase mt-3">The Future Needs Context</div>
+        <div class="lxvos-wallpaper__mark">
+          <div class="lxvos-mark lxvos-mark--stage">Λ&nbsp;Ξ&nbsp;V&nbsp;O&nbsp;S</div>
+          <div class="lxvos-mark--tagline mt-3 mx-auto">The Future Needs Context</div>
         </div>
       </div>
 
