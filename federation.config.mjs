@@ -26,5 +26,50 @@ export default withNativeFederation({
 
     // Opt-in: groups chunks in remoteEntry.json for smaller metadata file
     denseChunking: true
-  }
+  },
+
+  // Dependency pooling configuration for version conflict resolution
+  pooling: {
+    // Enable dependency pooling for version conflict isolation
+    enabled: true,
+    // Strategy for resolving version conflicts
+    // 'highest' - use highest version, 'lowest' - use lowest, 'strict' - fail on conflict
+    strategy: 'highest',
+    // Automatically create pools for incompatible major versions
+    autoCreatePools: true,
+    // Maximum number of pools to create
+    maxPools: 10,
+  },
+
+  // SRI (Subresource Integrity) configuration
+  sri: {
+    // Enable SRI validation for remote entries and chunks
+    enabled: true,
+    // Supported algorithms
+    algorithms: ['sha256', 'sha384', 'sha512'],
+    // Require SRI for all remote entries
+    requireForRemoteEntries: true,
+    // Require SRI for all chunks
+    requireForChunks: false,
+  },
+
+  // Caching configuration
+  caching: {
+    // Enable builder caching for shared bundles
+    enabled: true,
+    // Cache TTL in seconds (1 hour default)
+    ttlSeconds: 3600,
+    // Cache directory
+    cacheDir: '.cache/native-federation',
+    // Maximum cache size in MB
+    maxSizeMB: 500,
+  },
+
+  // Event Registry configuration
+  eventRegistry: {
+    // Enable the __NF_REGISTRY__ for cross-MFE communication
+    enabled: true,
+    // Registry key in window object
+    registryKey: '__NF_REGISTRY__',
+  },
 });

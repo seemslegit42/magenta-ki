@@ -1,15 +1,36 @@
-import { Injectable, signal } from '@angular/core';
+/**
+ * Native Federation Service
+ * Main entry point for Native Federation v4 integration
+ * Integrates SRI validation, version resolution, dependency pooling, event registry, and Bun SSR
+ */
+
+import { Injectable, inject, signal } from '@angular/core';
 import { loadRemoteModule } from '@angular-architects/native-federation';
 import { RemoteDefinition } from '../models/webos.models';
+import { SRIValidatorService, type SRIResult } from './sri-validator.service';
+import { VersionResolverService } from './version-resolver.service';
+import type { VersionResolutionResult } from '../../domain/federation/index.js';
+import { DependencyPoolManager } from './dependency-pool-manager.service';
+import { NFEventRegistryService, type NFEventRegistry, type NFRemoteRegistration, type NFEventType } from './nf-event-registry.service';
+import { BunFederationSSRService, type SSRRemoteConfig } from './bun-federation-ssr.service';
 
 export type { RemoteDefinition } from '../models/webos.models';
 
 const STORAGE_KEY_MANIFEST = 'webos_federation_manifest_cache';
+const STORAGE_KEY_REMOTE_CONFIGS = 'webos_federation_remote_configs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NativeFederationService {
+  // Core services (injected)
+  private readonly sriValidator = inject(SRIValidatorService);
+  private readonly versionResolver = inject(VersionResolverService);
+  private readonly poolManager = inject(DependencyPoolManager);
+  private readonly eventRegistry = inject(NFEventRegistryService);
+  private readonly bunSSR = inject(BunFederationSSRService);
+
+  // Signals
   public readonly manifestUrl = signal<string>('/federation.manifest.json');
   public readonly manifest = signal<Record<string, string>>({});
   public readonly remotes = signal<RemoteDefinition[]>([
@@ -45,9 +66,14 @@ export class NativeFederationService {
     '[Native Federation] Host adapter initialized for Angular ApplicationBuilder',
   ]);
 
+  // Cache for ETag-based remote entry caching
+  private etagCache = new Map<string, { etag: string; timestamp: number }>();
+  private manifestCache = new Map<string, { manifest: string; etag?: string; timestamp: number }>();
+
   constructor() {
     this.hydrateFromStorage();
     this.refreshManifest();
+    this.initializeEventRegistry();
 
     if (typeof window !== 'undefined') {
       window.addEventListener('online', () => {
@@ -62,6 +88,43 @@ export class NativeFederationService {
     }
   }
 
+  /**
+   * Initialize the event registry with registered remotes
+   */
+  private async initializeEventRegistry(): Promise<void> {
+    // Register existing remotes with event registry
+    for (const remote of this.remotes()) {
+      await this.registerRemoteWithEventRegistry(remote);
+    }
+
+    // Listen for remote registration/unregistration events
+    this.eventRegistry.onEvent((event) => {
+      if (event.type === 'remote:registered') {
+        this.addLog(`[Event Registry] Remote registered: ${event.remote.name}`);
+      } else if (event.type === 'remote:unregistered') {
+        this.addLog(`[Event Registry] Remote unregistered: ${event.remoteName}`);
+      }
+    });
+  }
+
+  /**
+   * Register a remote with the event registry
+   */
+  private async registerRemoteWithEventRegistry(remote: RemoteDefinition): Promise<void> {
+    const registration = {
+      name: remote.name,
+      eventChannels: ['remote:status', 'remote:update', 'remote:error', 'data:updated'] as const,
+      exposedModules: [remote.exposedModule],
+    };
+
+    try {
+      await this.eventRegistry.registerRemote(registration);
+      this.eventRegistry.resolveInitialization(remote.name);
+    } catch (error) {
+      this.addLog(`[Event Registry] Failed to register ${remote.name}: ${(error as Error).message}`);
+    }
+  }
+
   private hydrateFromStorage(): void {
     if (typeof window === 'undefined') return;
     try {
@@ -73,6 +136,20 @@ export class NativeFederationService {
           `[Offline Cache] Hydrated ${Object.keys(parsed).length} remote route(s) from local cache`,
         );
       }
+
+      // Hydrate remote configs
+      const remoteConfigs = localStorage.getItem(STORAGE_KEY_REMOTE_CONFIGS);
+      if (remoteConfigs) {
+        const parsed = JSON.parse(remoteConfigs) as Record<string, any>;
+        for (const [name, config] of Object.entries(parsed)) {
+          this.registerRemote({
+            remoteName: name,
+            remoteEntry: config.url || config.remoteEntry,
+            remoteEntryUrl: config.remoteEntryUrl,
+            ...config,
+          });
+        }
+      }
     } catch {
       // Storage hydration failed silently
     }
@@ -80,12 +157,34 @@ export class NativeFederationService {
 
   public async refreshManifest(): Promise<Record<string, string>> {
     if (typeof window === 'undefined') return {};
+
+    // Use ETag-based caching for manifest
     try {
+      const cached = this.etagCache.get('/federation.manifest.json');
+      const headers: Record<string, string> = { 'Cache-Control': 'no-cache' };
+
+      if (cached && Date.now() - cached.timestamp < 60000) { // 1 minute cache
+        headers['If-None-Match'] = cached.etag;
+      }
+
       const response = await fetch('/federation.manifest.json', {
-        headers: { 'Cache-Control': 'no-cache' },
+        headers,
+        signal: AbortSignal.timeout(5000),
       });
+
+      if (response.status === 304) {
+        this.addLog('[Manifest] Not modified (304), using cached version');
+        return this.manifest();
+      }
+
       if (response.ok) {
         const data = (await response.json()) as Record<string, string>;
+        const etag = response.headers.get('etag');
+
+        if (etag) {
+          this.etagCache.set('/federation.manifest.json', { etag, timestamp: Date.now() });
+        }
+
         this.manifest.set(data);
         localStorage.setItem(STORAGE_KEY_MANIFEST, JSON.stringify(data));
         this.addLog(`[Manifest] Loaded federation.manifest.json with ${Object.keys(data).length} remote(s)`);
@@ -97,6 +196,10 @@ export class NativeFederationService {
             url: data[item.name] || item.url,
           }));
         });
+
+        // Update remote configs in localStorage
+        this.persistRemoteConfigs();
+
         return data;
       }
     } catch (err: unknown) {
@@ -104,6 +207,28 @@ export class NativeFederationService {
       this.addLog(`[Manifest Warning] Could not fetch remote manifest: ${msg}. Retaining local cache.`);
     }
     return this.manifest();
+  }
+
+  /**
+   * Persist remote configurations to localStorage
+   */
+  private persistRemoteConfigs(): void {
+    if (typeof window === 'undefined') return;
+
+    const configs: Record<string, any> = {};
+    for (const remote of this.remotes()) {
+      configs[remote.name] = {
+        name: remote.name,
+        url: remote.url,
+        exposedModule: remote.exposedModule,
+        description: remote.description,
+        version: remote.version,
+        integrityDigest: (remote as any).integrityDigest,
+        sharedDependencies: (remote as any).sharedDependencies,
+      };
+    }
+
+    localStorage.setItem(STORAGE_KEY_REMOTE_CONFIGS, JSON.stringify(configs));
   }
 
   public addLog(entry: string): void {
@@ -144,6 +269,9 @@ export class NativeFederationService {
     }
   }
 
+  /**
+   * Load a remote component with SRI validation
+   */
   public async loadRemoteComponent<T = unknown>(options: {
     remoteName: string;
     exposedModule: string;
@@ -152,12 +280,27 @@ export class NativeFederationService {
     this.addLog(
       `[Dynamic Loading] Requesting '${options.exposedModule}' from remote '${options.remoteName}'...`,
     );
+
+    // Get remote config for SRI validation
+    const remoteConfig = this.getRemoteConfig(options.remoteName);
+
     try {
+      // Validate SRI before loading if integrity provided
+      if (remoteConfig && (remoteConfig as any)?.integrityDigest && remoteConfig.remoteEntry) {
+        const sriResult = await this.sriValidator.validateRemoteEntry(remoteConfig.remoteEntry);
+        if (!sriResult.valid) {
+          const error = `SRI validation failed for ${options.remoteName}: ${sriResult.error}`;
+          this.addLog(`[SRI Validation Failed] ${error}`);
+          return { error };
+        }
+      }
+
       const mod = await loadRemoteModule<T>({
         remoteName: options.remoteName,
         exposedModule: options.exposedModule,
         remoteEntry: options.remoteEntry,
       });
+
       this.addLog(`[Dynamic Load Success] Remote module '${options.remoteName}' loaded cleanly`);
       return { component: mod };
     } catch (err: unknown) {
@@ -167,6 +310,13 @@ export class NativeFederationService {
       );
       return { error: msg };
     }
+  }
+
+  /**
+   * Get remote configuration by name
+   */
+  private getRemoteConfig(name: string): RemoteDefinition | undefined {
+    return this.remotes().find(r => r.name === name);
   }
 
   private updateRemoteStatus(name: string, status: RemoteDefinition['status'], latencyMs?: number): void {
@@ -185,11 +335,20 @@ export class NativeFederationService {
     );
   }
 
+  /**
+   * Register a dynamic remote with full config
+   */
   public registerDynamicRemote(
     name: string,
     url: string,
     exposedModule = './Component',
     description = 'Dynamic Runtime Micro-Frontend',
+    options: {
+      version?: string;
+      integrityDigest?: string;
+      sharedDependencies?: Record<string, { version: string; singleton: boolean; poolId?: string }>;
+      exposedModules?: Record<string, string>;
+    } = {}
   ): void {
     this.remotes.update((list) => [
       ...list.filter((r) => r.name !== name),
@@ -198,11 +357,12 @@ export class NativeFederationService {
         url,
         status: 'STANDBY',
         description,
-        version: 'dynamic',
+        version: options.version ?? 'dynamic',
         exposedModule,
-        lastChecked: Date.now(),
+        ...options,
       },
     ]);
+
     this.manifest.update((m) => {
       const updated = { ...m, [name]: url };
       if (typeof window !== 'undefined') {
@@ -210,7 +370,62 @@ export class NativeFederationService {
       }
       return updated;
     });
+
+    // Register with Bun SSR service
+    this.registerWithBunSSR(name, url, exposedModule, options);
+
+    // Register with event registry
+    this.registerWithEventRegistry(name, options.exposedModules ? Object.values(options.exposedModules)[0] : './Component');
+
     this.addLog(`[Registry] Registered dynamic remote '${name}' -> ${url}`);
+    this.persistRemoteConfigs();
+  }
+
+  /**
+   * Register remote with Bun SSR service
+   */
+  private registerWithBunSSR(
+    name: string,
+    url: string,
+    exposedModule: string,
+    options: {
+      version?: string;
+      integrityDigest?: string;
+      sharedDependencies?: Record<string, { version: string; singleton: boolean; poolId?: string }>;
+      exposedModules?: Record<string, string>;
+    } = {}
+  ): void {
+    const remoteConfig: SSRRemoteConfig = {
+      name,
+      version: options.version ?? '1.0.0',
+      url,
+      integrity: options.integrityDigest ?? '',
+      exposedModules: options.exposedModules ?? { './Component': exposedModule },
+      sharedDependencies: options.sharedDependencies ?? {},
+    };
+
+    this.bunSSR.addRemote(remoteConfig);
+
+    // Register with event registry
+    this.registerWithEventRegistry(name, exposedModule);
+  }
+
+  /**
+   * Register remote with event registry
+   */
+  private async registerWithEventRegistry(name: string, exposedModule: string): Promise<void> {
+    const registration = {
+      name,
+      eventChannels: ['remote:status', 'remote:update', 'remote:error', 'data:updated'] as const,
+      exposedModules: [exposedModule],
+    };
+
+    try {
+      await this.eventRegistry.registerRemote(registration);
+      this.eventRegistry.resolveInitialization(name);
+    } catch (error) {
+      this.addLog(`[Event Registry] Failed to register ${name}: ${(error as Error).message}`);
+    }
   }
 
   public async testRemoteHealth(url: string): Promise<{
@@ -249,8 +464,15 @@ export class NativeFederationService {
       url,
       remote.exposedModule || './Component',
       remote.description || 'Dynamic Remote Micro-Frontend',
+      {
+        version: remote.version,
+        integrityDigest: (remote as any).integrityDigest,
+        sharedDependencies: (remote as any).sharedDependencies,
+        exposedModules: (remote as any).exposedModules,
+      },
     );
   }
+
 
   public knownRemotes(): RemoteDefinition[] {
     return this.remotes().map((r) => ({
@@ -259,5 +481,131 @@ export class NativeFederationService {
       remoteEntry: r.remoteEntry || r.url,
       remoteEntryUrl: r.remoteEntryUrl || r.url,
     }));
+  }
+
+  /**
+   * Get the Bun SSR service for server-side rendering
+   */
+  getBunSSRService() {
+    return this.bunSSR;
+  }
+
+  /**
+   * Get the event registry for cross-MFE communication
+   */
+  getEventRegistry() {
+    return this.eventRegistry;
+  }
+
+  /**
+   * Get the version resolver
+   */
+  getVersionResolver() {
+    return this.versionResolver;
+  }
+
+  /**
+   * Get the dependency pool manager
+   */
+  getPoolManager() {
+    return this.poolManager;
+  }
+
+  /**
+   * Get the SRI validator
+   */
+  getSRIValidator() {
+    return this.sriValidator;
+  }
+
+  /**
+   * Get all registered remotes for Bun SSR
+   */
+  getBunSSRRemotes(): SSRRemoteConfig[] {
+    return this.remotes().map(r => {
+      return {
+        name: r.name,
+        version: (r as any).version ?? '1.0.0',
+        url: r.url,
+        integrity: (r as any).integrityDigest ?? '',
+        exposedModules: { './Component': r.exposedModule },
+        sharedDependencies: (r as any).sharedDependencies ?? {},
+      };
+    });
+  }
+
+  /**
+   * Initialize Bun SSR service (call during server startup)
+   */
+  async initializeBunSSR(): Promise<void> {
+    const remotes = this.getBunSSRRemotes();
+    const sharedDeps: Record<string, { version: string; singleton: boolean }> = {};
+
+    // Collect all shared dependencies
+    for (const remote of this.remotes()) {
+      const deps = (remote as any).sharedDependencies;
+      if (deps) {
+        for (const [name, config] of Object.entries(deps)) {
+          const depConfig = config as { version: string; singleton: boolean };
+          if (!sharedDeps[name]) {
+            sharedDeps[name] = { version: depConfig.version, singleton: depConfig.singleton };
+          }
+        }
+      }
+
+      await this.bunSSR.initialize({
+        remotes: this.getBunSSRRemotes(),
+        sharedDependencies: sharedDeps,
+        trustedOrigins: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002', 'http://localhost:3003'],
+        sriValidation: true,
+      });
+    }
+
+    // Initialize event registry
+    await this.initializeEventRegistry();
+  }
+
+  /**
+   * Subscribe to events from a remote
+   */
+  async subscribeToRemoteEvents(
+    remoteName: string,
+    eventType: string,
+    callback: (payload: any) => void | Promise<void>
+  ): Promise<() => void> {
+    return this.eventRegistry.subscribe(remoteName, eventType, callback);
+  }
+
+  /**
+   * Publish event to a remote
+   */
+  async publishToRemote(remoteName: string, eventType: string, payload: any): Promise<void> {
+    await this.eventRegistry.publish(remoteName, eventType, payload);
+  }
+
+  /**
+   * Get event registry for direct access
+   */
+  getEventRegistryInstance() {
+    return this.eventRegistry;
+  }
+
+  /**
+   * Get import map for SSR
+   */
+  async getSSRImportMap(): Promise<string> {
+    return this.bunSSR.getImportMapHTML();
+  }
+
+  /**
+   * Validate SRI for a remote
+   */
+  async validateRemoteSRI(remoteName: string) {
+    const remoteConfig = this.getRemoteConfig(remoteName);
+    if (!remoteConfig || !(remoteConfig as any).integrityDigest) {
+      return { valid: true, entryValid: true, chunkResults: [] };
+    }
+
+    return this.sriValidator.validateRemoteEntry((remoteConfig as any).remoteEntry || remoteConfig.url);
   }
 }

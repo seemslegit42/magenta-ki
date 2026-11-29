@@ -234,7 +234,7 @@ const cicdRunsStore: ServerPipelineRun[] = [
   },
 ];
 
-app.get('/api/cicd/staging-health', (c) => {
+app.get('/api/cicd/staging-health', (c): Response => {
   return c.json({
     status: cicdState.status === 'online' ? 'healthy' : cicdState.status,
     target: 'staging',
@@ -249,7 +249,7 @@ app.get('/api/cicd/staging-health', (c) => {
   });
 });
 
-app.get('/api/cicd/runs', (c) => {
+app.get('/api/cicd/runs', (c): Response => {
   return c.json({ runs: cicdRunsStore, staging: cicdState });
 });
 

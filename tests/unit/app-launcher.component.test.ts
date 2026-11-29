@@ -5,6 +5,11 @@ import {
   type AppLauncherItem,
 } from '../../src/app/components/apps/app-launcher/app-launcher.component';
 import { NativeFederationService } from '../../src/app/services/native-federation.service';
+import { SRIValidatorService } from '../../src/app/services/sri-validator.service';
+import { VersionResolverService } from '../../src/app/services/version-resolver.service';
+import { DependencyPoolManager } from '../../src/app/services/dependency-pool-manager.service';
+import { NFEventRegistryService } from '../../src/app/services/nf-event-registry.service';
+import { BunFederationSSRService } from '../../src/app/services/bun-federation-ssr.service';
 import { WindowManagerService } from '../../src/app/services/window-manager.service';
 
 describe('AppLauncherComponent', () => {
@@ -14,11 +19,15 @@ describe('AppLauncherComponent', () => {
 
   beforeEach(() => {
     windowManager = new WindowManagerService();
-    const federation = new NativeFederationService();
     injector = Injector.create({
       providers: [
         { provide: WindowManagerService, useValue: windowManager },
-        { provide: NativeFederationService, useValue: federation },
+        { provide: NativeFederationService, useClass: NativeFederationService },
+        { provide: SRIValidatorService, useClass: SRIValidatorService },
+        { provide: VersionResolverService, useClass: VersionResolverService },
+        { provide: DependencyPoolManager, useClass: DependencyPoolManager },
+        { provide: NFEventRegistryService, useClass: NFEventRegistryService },
+        { provide: BunFederationSSRService, useClass: BunFederationSSRService },
       ],
     });
     component = runInInjectionContext(injector, () => new AppLauncherComponent());

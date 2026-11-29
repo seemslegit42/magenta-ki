@@ -2,12 +2,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": []
+    "types": ["node"]
   },
   "files": [
     "src/main.ts",
     "src/main.server.ts",
-    "src/server.hono.ts",
+    "src/server.ts",
     "src/app/app.ts",
     "src/app/services/window-manager.service.ts",
     "src/app/services/native-federation.service.ts",
